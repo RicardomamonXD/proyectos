@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<h1>Usuarios</h1>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Equipo</h2>
+    <div class="desliza"><table class="tabla">
+      <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for u in usuarios %}
+      <tr class="{{ '' if u.activo else 'apagado' }}">
+        <td>{{ u.nombre }}</td><td>{{ u.usuario }}</td><td>{{ NOMBRE_ROL[u.rol] }}</td>
+        <td>{{ 'Activo' if u.activo else 'Inactivo' }}</td>
+        <td>{% if u.id != usuario.id %}
+          <form method="post" action="/usuarios/{{ u.id }}/estado">
+            <button class="boton secundario">{{ 'Desactivar' if u.activo else 'Activar' }}</button>
+          </form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="tarjeta">
+    <h2>Nuevo usuario</h2>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form method="post" action="/usuarios" class="formulario">
+      <label>Nombre <input name="nombre" value="{{ datos.nombre or '' }}" required></label>
+      <label>Usuario <input name="usuario" value="{{ datos.usuario or '' }}" required></label>
+      <label>Rol
+        <select name="rol" required>
+          {% for r in roles %}<option value="{{ r }}" {{ 'selected' if (datos.rol or 'mesero') == r }}>{{ NOMBRE_ROL[r] }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Clave <input name="clave" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repite la clave <input name="confirmacion" type="password" autocomplete="new-password" required></label>
+      <button class="boton">Crear usuario</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

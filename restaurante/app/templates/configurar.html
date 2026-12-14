@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Configurar restaurante{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Bienvenido</h1>
+  <p class="nota">Crea tu restaurante y la cuenta del administrador. Esto se hace una sola vez.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" class="formulario">
+    <label>Nombre del restaurante <input name="negocio" value="{{ datos.negocio or '' }}" required></label>
+    <label>Tu nombre <input name="nombre" value="{{ datos.nombre or '' }}" required></label>
+    <label>Usuario <input name="usuario" value="{{ datos.usuario or '' }}" autocomplete="username" required></label>
+    <label>Clave <input name="clave" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label>Repite la clave <input name="confirmacion" type="password" autocomplete="new-password" required></label>
+    <button class="boton">Crear restaurante</button>
+  </form>
+</section>
+{% endblock %}

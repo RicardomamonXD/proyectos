@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Hola, {{ usuario.nombre }}</h1>
+<div class="modulos">
+  {% if usuario.rol == 'admin' %}
+  <a class="modulo" href="/usuarios"><strong>Usuarios</strong><span>Crea cuentas y asigna roles</span></a>
+  <div class="modulo inactivo"><strong>Menú y mesas</strong><span>Próximamente</span></div>
+  {% endif %}
+  {% if usuario.rol in ('admin', 'mesero') %}
+  <div class="modulo inactivo"><strong>Pedidos</strong><span>Próximamente</span></div>
+  {% endif %}
+  {% if usuario.rol in ('admin', 'cocina') %}
+  <div class="modulo inactivo"><strong>Cocina</strong><span>Próximamente</span></div>
+  {% endif %}
+  {% if usuario.rol in ('admin', 'cajero') %}
+  <div class="modulo inactivo"><strong>Caja</strong><span>Próximamente</span></div>
+  {% endif %}
+</div>
+{% endblock %}

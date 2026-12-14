@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Restaurante{% endblock %}</title>
+  <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+  {% if usuario %}
+  <header class="barra">
+    <a class="marca" href="/">{{ usuario.negocio }}</a>
+    <span class="quien">{{ usuario.nombre }} · {{ NOMBRE_ROL[usuario.rol] }}</span>
+    <form method="post" action="/salir"><button class="boton secundario">Salir</button></form>
+  </header>
+  {% endif %}
+  <main class="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>
