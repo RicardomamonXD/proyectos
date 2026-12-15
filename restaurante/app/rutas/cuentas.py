@@ -125,7 +125,7 @@ def entrar(
         seguridad.crear_token(fila["id"], config.secreto, config.horas_sesion),
         max_age=config.horas_sesion * 3600,
         httponly=True,
-        samesite="strict",
+        samesite="lax",
         secure=config.cookie_segura,
     )
     return respuesta

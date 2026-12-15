@@ -22,10 +22,10 @@ def caja_abierta(con: sqlite3.Connection, negocio_id: str) -> sqlite3.Row | None
 
 def abrir_caja(con: sqlite3.Connection, negocio_id: str, usuario_id: str, base: int) -> str:
     """Abre un turno y aplica los cambios de precio que quedaron pendientes."""
-    if caja_abierta(con, negocio_id):
-        raise ErrorNegocio("Ya hay una caja abierta.")
     caja_id = db.nuevo_id()
-    with con:
+    with db.transaccion(con):
+        if caja_abierta(con, negocio_id):
+            raise ErrorNegocio("Ya hay una caja abierta.")
         con.execute(
             "INSERT INTO caja (id, negocio_id, abierta_por, base, abierta) VALUES (?, ?, ?, ?, ?)",
             (caja_id, negocio_id, usuario_id, base, db.ahora()),
@@ -40,29 +40,31 @@ def cobrar(
     """Cobra un pedido abierto: descuenta stock, fija el total y libera la mesa."""
     if metodo not in METODOS:
         raise ErrorNegocio("Elige un método de pago.")
-    caja = caja_abierta(con, negocio_id)
-    if caja is None:
-        raise ErrorNegocio("Abre la caja antes de cobrar.")
-    pedido = con.execute(
-        "SELECT * FROM pedido WHERE id = ? AND negocio_id = ?", (pedido_id, negocio_id)
-    ).fetchone()
-    if pedido is None or pedido["estado"] != "abierto":
-        raise ErrorNegocio("Ese pedido no está abierto.")
-    lineas = con.execute(
-        "SELECT l.producto_id, l.nombre, SUM(l.cantidad) AS cantidad, "
-        "SUM(l.cantidad * l.precio_unitario) AS valor, p.controla_stock, p.stock "
-        "FROM pedido_linea l JOIN producto p ON p.id = l.producto_id "
-        "WHERE l.pedido_id = ? GROUP BY l.producto_id",
-        (pedido_id,),
-    ).fetchall()
-    if not lineas:
-        raise ErrorNegocio("El pedido no tiene productos.")
-    for ln in lineas:
-        if ln["controla_stock"] and ln["stock"] < ln["cantidad"]:
-            raise ErrorNegocio(f"No hay stock suficiente de {ln['nombre']} (quedan {ln['stock']}).")
-    total = sum(ln["valor"] for ln in lineas)
-    momento = db.ahora()
-    with con:
+    with db.transaccion(con):
+        caja = caja_abierta(con, negocio_id)
+        if caja is None:
+            raise ErrorNegocio("Abre la caja antes de cobrar.")
+        pedido = con.execute(
+            "SELECT * FROM pedido WHERE id = ? AND negocio_id = ?", (pedido_id, negocio_id)
+        ).fetchone()
+        if pedido is None or pedido["estado"] != "abierto":
+            raise ErrorNegocio("Ese pedido no está abierto.")
+        lineas = con.execute(
+            "SELECT l.producto_id, l.nombre, SUM(l.cantidad) AS cantidad, "
+            "SUM(l.cantidad * l.precio_unitario) AS valor, p.controla_stock, p.stock "
+            "FROM pedido_linea l JOIN producto p ON p.id = l.producto_id "
+            "WHERE l.pedido_id = ? GROUP BY l.producto_id",
+            (pedido_id,),
+        ).fetchall()
+        if not lineas:
+            raise ErrorNegocio("El pedido no tiene productos.")
+        for ln in lineas:
+            if ln["controla_stock"] and ln["stock"] < ln["cantidad"]:
+                raise ErrorNegocio(
+                    f"No hay stock suficiente de {ln['nombre']} (quedan {ln['stock']})."
+                )
+        total = sum(ln["valor"] for ln in lineas)
+        momento = db.ahora()
         for ln in lineas:
             if ln["controla_stock"]:
                 con.execute(
@@ -81,15 +83,16 @@ def cerrar_caja(
     con: sqlite3.Connection, negocio_id: str, usuario_id: str, efectivo_contado: int
 ) -> str:
     """Cierra el turno abierto; no deja cerrar con pedidos sin cobrar."""
-    caja = caja_abierta(con, negocio_id)
-    if caja is None:
-        raise ErrorNegocio("No hay caja abierta.")
-    abiertos = con.execute(
-        "SELECT COUNT(*) FROM pedido WHERE negocio_id = ? AND estado = 'abierto'", (negocio_id,)
-    ).fetchone()[0]
-    if abiertos:
-        raise ErrorNegocio(f"Hay {abiertos} pedido(s) sin cobrar. Cóbralos o anúlalos primero.")
-    with con:
+    with db.transaccion(con):
+        caja = caja_abierta(con, negocio_id)
+        if caja is None:
+            raise ErrorNegocio("No hay caja abierta.")
+        abiertos = con.execute(
+            "SELECT COUNT(*) FROM pedido WHERE negocio_id = ? AND estado = 'abierto'",
+            (negocio_id,),
+        ).fetchone()[0]
+        if abiertos:
+            raise ErrorNegocio(f"Hay {abiertos} pedido(s) sin cobrar. Cóbralos o anúlalos primero.")
         con.execute(
             "UPDATE caja SET cerrada = ?, cerrada_por = ?, efectivo_contado = ? WHERE id = ?",
             (db.ahora(), usuario_id, efectivo_contado, caja["id"]),

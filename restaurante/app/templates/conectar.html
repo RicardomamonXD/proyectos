@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Conectar celulares{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta centrado">
+  <h1>Conectar un celular o tablet</h1>
+  {% if principal %}
+  <ol class="pasos">
+    <li>Conecta el celular al <strong>mismo wifi</strong> que este PC.</li>
+    <li>Escanea el código con la cámara, o escribe la dirección <strong>con http://</strong>:</li>
+  </ol>
+  {% if qr %}<div class="qr">{{ qr }}</div>{% endif %}
+  <p class="direccion">{{ principal }}</p>
+  {% if urls | length > 1 %}<p class="nota">Si no abre, prueba: {% for u in urls[1:] %}{{ u }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  <details class="nota">
+    <summary>¿No abre en el celular?</summary>
+    <ul>
+      <li>Si la dirección cambia sola a <em>https://</em>: en Chrome, Configuración → Privacidad y seguridad → Seguridad, desactiva «Usar siempre conexiones seguras».</li>
+      <li>Si se queda cargando: en este PC ejecuta <em>permitir_celulares.bat</em> como administrador y marca el wifi como red <em>Privada</em>.</li>
+      <li>Para tenerla a mano: menú del navegador → «Agregar a la pantalla de inicio».</li>
+    </ul>
+  </details>
+  {% else %}
+  <p class="error">Este PC no está conectado a ninguna red. Conéctalo al wifi del local y recarga esta página.</p>
+  {% endif %}
+  <a class="boton secundario" href="/">Volver</a>
+</section>
+{% endblock %}

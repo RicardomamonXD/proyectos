@@ -8,14 +8,7 @@ from app import db
 from app.negocio.errores import ErrorNegocio
 
 TIPOS = ("mesa", "llevar", "domicilio")
-
-
-def _siguiente_numero(con: sqlite3.Connection, negocio_id: str) -> int:
-    return int(
-        con.execute(
-            "SELECT COALESCE(MAX(numero), 0) + 1 FROM pedido WHERE negocio_id = ?", (negocio_id,)
-        ).fetchone()[0]
-    )
+MAXIMO_POR_LINEA = 999
 
 
 def _insertar(
@@ -27,24 +20,26 @@ def _insertar(
     cliente_id: str | None = None,
     notas: str = "",
 ) -> str:
+    """Inserta el pedido con el siguiente número. Debe llamarse dentro de db.transaccion."""
     nuevo, momento = db.nuevo_id(), db.ahora()
-    with con:
-        con.execute(
-            "INSERT INTO pedido (id, negocio_id, numero, tipo, mesa_id, cliente_id, creado_por, "
-            "notas, creado, actualizado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                nuevo,
-                negocio_id,
-                _siguiente_numero(con, negocio_id),
-                tipo,
-                mesa_id,
-                cliente_id,
-                usuario_id,
-                notas.strip(),
-                momento,
-                momento,
-            ),
-        )
+    con.execute(
+        "INSERT INTO pedido (id, negocio_id, numero, tipo, mesa_id, cliente_id, creado_por, "
+        "notas, creado, actualizado) VALUES (?, ?, "
+        "(SELECT COALESCE(MAX(numero), 0) + 1 FROM pedido WHERE negocio_id = ?), "
+        "?, ?, ?, ?, ?, ?, ?)",
+        (
+            nuevo,
+            negocio_id,
+            negocio_id,
+            tipo,
+            mesa_id,
+            cliente_id,
+            usuario_id,
+            notas.strip(),
+            momento,
+            momento,
+        ),
+    )
     return nuevo
 
 
@@ -55,12 +50,13 @@ def abrir_en_mesa(con: sqlite3.Connection, negocio_id: str, mesa_id: str, usuari
     ).fetchone()
     if mesa is None:
         raise ErrorNegocio("Esa mesa no existe.")
-    abierto = con.execute(
-        "SELECT id FROM pedido WHERE mesa_id = ? AND estado = 'abierto'", (mesa_id,)
-    ).fetchone()
-    if abierto:
-        return str(abierto["id"])
-    return _insertar(con, negocio_id, "mesa", usuario_id, mesa_id=mesa_id)
+    with db.transaccion(con):
+        abierto = con.execute(
+            "SELECT id FROM pedido WHERE mesa_id = ? AND estado = 'abierto'", (mesa_id,)
+        ).fetchone()
+        if abierto:
+            return str(abierto["id"])
+        return _insertar(con, negocio_id, "mesa", usuario_id, mesa_id=mesa_id)
 
 
 def guardar_cliente(
@@ -112,7 +108,8 @@ def crear_sin_mesa(
         cliente_id = guardar_cliente(con, negocio_id, nombre, telefono, direccion)
     elif nombre.strip():
         notas = f"Cliente: {nombre.strip()}. {notas}".strip()
-    return _insertar(con, negocio_id, tipo, usuario_id, cliente_id=cliente_id, notas=notas)
+    with db.transaccion(con):
+        return _insertar(con, negocio_id, tipo, usuario_id, cliente_id=cliente_id, notas=notas)
 
 
 def obtener(con: sqlite3.Connection, negocio_id: str, pedido_id: str) -> sqlite3.Row:
@@ -174,32 +171,37 @@ def agregar(
     nota: str = "",
 ) -> None:
     """Agrega un plato. Si ya hay uno igual sin enviar (misma nota), suma la cantidad."""
-    _abierto(con, negocio_id, pedido_id)
-    if cantidad < 1:
-        raise ErrorNegocio("La cantidad debe ser al menos 1.")
-    producto = con.execute(
-        "SELECT * FROM producto WHERE id = ? AND negocio_id = ? AND activo = 1",
-        (producto_id, negocio_id),
-    ).fetchone()
-    if producto is None:
-        raise ErrorNegocio("Ese producto no está disponible.")
+    if not 1 <= cantidad <= MAXIMO_POR_LINEA:
+        raise ErrorNegocio(f"La cantidad debe estar entre 1 y {MAXIMO_POR_LINEA}.")
     nota = nota.strip()
-    if producto["controla_stock"]:
-        ya = con.execute(
-            "SELECT COALESCE(SUM(cantidad), 0) FROM pedido_linea WHERE pedido_id = ? "
-            "AND producto_id = ?",
-            (pedido_id, producto_id),
-        ).fetchone()[0]
-        if ya + cantidad > producto["stock"]:
-            raise ErrorNegocio(f"Solo quedan {producto['stock']} de {producto['nombre']}.")
-    momento = db.ahora()
-    igual = con.execute(
-        "SELECT id FROM pedido_linea WHERE pedido_id = ? AND producto_id = ? AND nota = ? "
-        "AND estado = 'pendiente'",
-        (pedido_id, producto_id, nota),
-    ).fetchone()
-    with con:
+    with db.transaccion(con):
+        _abierto(con, negocio_id, pedido_id)
+        producto = con.execute(
+            "SELECT * FROM producto WHERE id = ? AND negocio_id = ? AND activo = 1",
+            (producto_id, negocio_id),
+        ).fetchone()
+        if producto is None:
+            raise ErrorNegocio("Ese producto no está disponible.")
+        if producto["controla_stock"]:
+            ya = con.execute(
+                "SELECT COALESCE(SUM(cantidad), 0) FROM pedido_linea WHERE pedido_id = ? "
+                "AND producto_id = ?",
+                (pedido_id, producto_id),
+            ).fetchone()[0]
+            if ya + cantidad > producto["stock"]:
+                raise ErrorNegocio(f"Solo quedan {producto['stock']} de {producto['nombre']}.")
+        momento = db.ahora()
+        igual = con.execute(
+            "SELECT id FROM pedido_linea WHERE pedido_id = ? AND producto_id = ? AND nota = ? "
+            "AND estado = 'pendiente'",
+            (pedido_id, producto_id, nota),
+        ).fetchone()
         if igual:
+            suma = con.execute(
+                "SELECT cantidad FROM pedido_linea WHERE id = ?", (igual["id"],)
+            ).fetchone()[0]
+            if suma + cantidad > MAXIMO_POR_LINEA:
+                raise ErrorNegocio(f"Máximo {MAXIMO_POR_LINEA} por línea.")
             con.execute(
                 "UPDATE pedido_linea SET cantidad = cantidad + ?, actualizado = ? WHERE id = ?",
                 (cantidad, momento, igual["id"]),
@@ -227,10 +229,25 @@ def cambiar_linea(
     con: sqlite3.Connection, negocio_id: str, linea_id: str, cantidad: int, nota: str
 ) -> str:
     """Cambia cantidad y nota de un plato aún sin enviar; cantidad 0 lo quita."""
-    linea = _linea(con, negocio_id, linea_id)
-    if linea["estado"] != "pendiente":
-        raise ErrorNegocio("Ese plato ya se envió a cocina.")
-    with con:
+    if cantidad > MAXIMO_POR_LINEA:
+        raise ErrorNegocio(f"La cantidad máxima es {MAXIMO_POR_LINEA}.")
+    with db.transaccion(con):
+        linea = _linea(con, negocio_id, linea_id)
+        if linea["estado"] != "pendiente":
+            raise ErrorNegocio("Ese plato ya se envió a cocina.")
+        if cantidad > 0:
+            producto = con.execute(
+                "SELECT nombre, controla_stock, stock FROM producto WHERE id = ?",
+                (linea["producto_id"],),
+            ).fetchone()
+            if producto and producto["controla_stock"]:
+                otras = con.execute(
+                    "SELECT COALESCE(SUM(cantidad), 0) FROM pedido_linea WHERE pedido_id = ? "
+                    "AND producto_id = ? AND id != ?",
+                    (linea["pedido_id"], linea["producto_id"], linea_id),
+                ).fetchone()[0]
+                if otras + cantidad > producto["stock"]:
+                    raise ErrorNegocio(f"Solo quedan {producto['stock']} de {producto['nombre']}.")
         if cantidad <= 0:
             con.execute("DELETE FROM pedido_linea WHERE id = ?", (linea_id,))
         else:
