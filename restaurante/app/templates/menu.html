@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Menú{% endblock %}
+{% block contenido %}
+<h1>Menú</h1>
+<div class="columnas">
+  <section class="tarjeta">
+    {% for cat, productos in grupos %}
+    <h2 class="{{ 'separado' if not loop.first }}">{{ cat.nombre }}</h2>
+    {% if productos %}
+    <div class="desliza"><table class="tabla">
+      <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for p in productos %}
+      <tr class="{{ '' if p.activo else 'apagado' }}">
+        <td>{{ p.nombre }}</td>
+        <td>{{ p.precio | pesos }}{% if p.precio_pendiente is not none %}<br><small class="etiqueta pendiente">→ {{ p.precio_pendiente | pesos }} al abrir caja</small>{% endif %}</td>
+        <td>{{ p.stock if p.controla_stock else '—' }}</td>
+        <td>{{ 'Activo' if p.activo else 'Inactivo' }}</td>
+        <td><a class="boton secundario" href="/menu/productos/{{ p.id }}">Editar</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="nota">Sin productos.</p>{% endif %}
+    {% else %}
+    <p class="nota">Empieza creando una categoría (Entradas, Platos fuertes, Bebidas…).</p>
+    {% endfor %}
+  </section>
+  <div class="pila">
+    <section class="tarjeta">
+      <h2>Nueva categoría</h2>
+      <form method="post" action="/menu/categorias" class="formulario">
+        <label>Nombre <input name="nombre" required></label>
+        <button class="boton">Crear categoría</button>
+      </form>
+    </section>
+    {% if grupos %}
+    <section class="tarjeta">
+      <h2>Nuevo producto</h2>
+      <form method="post" action="/menu/productos" class="formulario">
+        <label>Categoría
+          <select name="categoria_id">{% for cat, _ in grupos %}<option value="{{ cat.id }}">{{ cat.nombre }}</option>{% endfor %}</select>
+        </label>
+        <label>Nombre <input name="nombre" required></label>
+        <label>Precio (pesos) <input name="precio" inputmode="numeric" required></label>
+        <label class="casilla"><input type="checkbox" name="controla_stock" value="1"> Controlar stock (bebidas, empacados)</label>
+        <label>Stock inicial <input name="stock" value="0" inputmode="numeric"></label>
+        <button class="boton">Crear producto</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

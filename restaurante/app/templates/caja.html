@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Caja{% endblock %}
+{% block contenido %}
+<h1>Caja</h1>
+{% if not caja %}
+<section class="tarjeta angosta">
+  <h2>Abrir caja</h2>
+  {% if pendientes %}<p class="nota">Al abrir se aplicarán {{ pendientes }} cambio(s) de precio pendiente(s).</p>{% endif %}
+  <form method="post" action="/caja/abrir" class="formulario">
+    <label>Base en efectivo <input name="base" value="0" inputmode="numeric"></label>
+    <button class="boton">Abrir caja</button>
+  </form>
+</section>
+{% else %}
+<p class="nota">Abierta por {{ caja.abierta_por_nombre }} a las {{ caja.abierta | hora }} · Base {{ caja.base | pesos }}</p>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Por cobrar</h2>
+    {% if pedidos %}
+    <ul class="lista">
+      {% for p in pedidos %}
+      <li><a href="/pedidos/{{ p.id }}">#{{ p.numero }} · {% if p.mesa %}Mesa {{ p.mesa }}{% else %}{{ TIPO_PEDIDO[p.tipo] }}{% if p.cliente %} · {{ p.cliente }}{% endif %}{% endif %}</a>
+        <span>{{ p.valor | pesos }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="nota">No hay pedidos por cobrar.</p>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h2>Este turno</h2>
+    <dl class="cifras">
+      {% for k, v in METODOS_PAGO.items() %}<dt>{{ v }}</dt><dd>{{ resumen.por_metodo.get(k, 0) | pesos }}</dd>{% endfor %}
+      <dt>Total</dt><dd><strong>{{ resumen.total | pesos }}</strong></dd>
+      <dt>Pedidos cobrados</dt><dd>{{ resumen.pedidos }}</dd>
+      <dt>Efectivo esperado</dt><dd>{{ resumen.efectivo_esperado | pesos }}</dd>
+    </dl>
+    <h2 class="separado">Cerrar caja</h2>
+    <form method="post" action="/caja/cerrar" class="formulario" onsubmit="return confirm('¿Cerrar la caja?')">
+      <label>Efectivo contado <input name="efectivo" inputmode="numeric" required></label>
+      <button class="boton">Cerrar caja</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% if historial %}
+<h2 class="separado">Turnos anteriores</h2>
+<ul class="lista">
+  {% for c in historial %}<li><a href="/caja/{{ c.id }}/informe">{{ c.abierta | fecha }} · {{ c.abierta | hora }} a {{ c.cerrada | hora }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

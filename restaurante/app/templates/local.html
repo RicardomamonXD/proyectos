@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Local{% endblock %}
+{% block contenido %}
+<h1>Local</h1>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Mesas</h2>
+    {% if mesas %}
+    <div class="desliza"><table class="tabla">
+      <thead><tr><th>Mesa</th><th>Zona</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for m in mesas %}
+      <tr class="{{ '' if m.activo else 'apagado' }}"><td>{{ m.numero }}</td><td>{{ m.zona or '—' }}</td><td>{{ 'Activa' if m.activo else 'Inactiva' }}</td>
+        <td><form method="post" action="/mesas/{{ m.id }}/estado"><button class="boton secundario">{{ 'Desactivar' if m.activo else 'Activar' }}</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="nota">Aún no hay mesas.</p>{% endif %}
+    <h2 class="separado">Domiciliarios</h2>
+    {% if domiciliarios %}
+    <div class="desliza"><table class="tabla">
+      <thead><tr><th>Nombre</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for d in domiciliarios %}
+      <tr class="{{ '' if d.activo else 'apagado' }}"><td>{{ d.nombre }}</td><td>{{ d.telefono or '—' }}</td><td>{{ 'Activo' if d.activo else 'Inactivo' }}</td>
+        <td><form method="post" action="/domiciliarios/{{ d.id }}/estado"><button class="boton secundario">{{ 'Desactivar' if d.activo else 'Activar' }}</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="nota">Aún no hay domiciliarios.</p>{% endif %}
+  </section>
+  <div class="pila">
+    <section class="tarjeta">
+      <h2>Nueva mesa</h2>
+      <form method="post" action="/mesas/gestionar" class="formulario">
+        <label>Número o nombre <input name="numero" required></label>
+        <label>Zona (opcional) <input name="zona" placeholder="Terraza, salón…"></label>
+        <button class="boton">Crear mesa</button>
+      </form>
+    </section>
+    <section class="tarjeta">
+      <h2>Nuevo domiciliario</h2>
+      <form method="post" action="/domiciliarios" class="formulario">
+        <label>Nombre <input name="nombre" required></label>
+        <label>Teléfono <input name="telefono" inputmode="tel"></label>
+        <button class="boton">Crear domiciliario</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

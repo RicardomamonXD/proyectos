@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Editar {{ producto.nombre }}{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Editar producto</h1>
+  {% if producto.precio_pendiente is not none %}<p class="nota">Precio pendiente: {{ producto.precio_pendiente | pesos }}, se aplica al abrir la siguiente caja.</p>{% endif %}
+  <form method="post" class="formulario">
+    <label>Categoría
+      <select name="categoria_id">{% for c in categorias %}<option value="{{ c.id }}" {{ 'selected' if c.id == producto.categoria_id }}>{{ c.nombre }}</option>{% endfor %}</select>
+    </label>
+    <label>Nombre <input name="nombre" value="{{ producto.nombre }}" required></label>
+    <label>Precio (pesos) <input name="precio" value="{{ producto.precio_pendiente if producto.precio_pendiente is not none else producto.precio }}" inputmode="numeric" required></label>
+    <p class="nota">Si la caja está abierta, un precio nuevo queda pendiente hasta abrir la siguiente.</p>
+    <label class="casilla"><input type="checkbox" name="controla_stock" value="1" {{ 'checked' if producto.controla_stock }}> Controlar stock</label>
+    <label>Stock <input name="stock" value="{{ producto.stock }}" inputmode="numeric"></label>
+    <label class="casilla"><input type="checkbox" name="activo" value="1" {{ 'checked' if producto.activo }}> Activo (aparece en el menú)</label>
+    <button class="boton">Guardar</button>
+    <a href="/menu" class="boton secundario">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Informe de caja{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Informe de caja</h1>
+  <div class="acciones no-imprimir">
+    <button class="boton secundario" onclick="window.print()">Imprimir o guardar PDF</button>
+    <a class="boton secundario" href="/caja/{{ r.caja.id }}/informe.csv">Descargar CSV</a>
+  </div>
+</div>
+<section class="tarjeta">
+  <p class="nota">Abrió {{ r.caja.abierta_por_nombre }} el {{ r.caja.abierta | fecha }} a las {{ r.caja.abierta | hora }}.
+  {% if r.caja.cerrada %}Cerró {{ r.caja.cerrada_por_nombre }} a las {{ r.caja.cerrada | hora }}.{% else %}Caja aún abierta.{% endif %}</p>
+  <dl class="cifras">
+    <dt>Base</dt><dd>{{ r.caja.base | pesos }}</dd>
+    {% for k, v in METODOS_PAGO.items() %}<dt>{{ v }}</dt><dd>{{ r.por_metodo.get(k, 0) | pesos }}</dd>{% endfor %}
+    <dt>Total ventas</dt><dd><strong>{{ r.total | pesos }}</strong></dd>
+    <dt>Pedidos cobrados</dt><dd>{{ r.pedidos }}</dd>
+    <dt>Pedidos anulados</dt><dd>{{ r.anulados }}</dd>
+    <dt>Efectivo esperado</dt><dd>{{ r.efectivo_esperado | pesos }}</dd>
+    {% if r.caja.efectivo_contado is not none %}
+    <dt>Efectivo contado</dt><dd>{{ r.caja.efectivo_contado | pesos }}</dd>
+    <dt>Diferencia</dt><dd class="{{ 'mal' if r.diferencia < 0 else '' }}">{{ r.diferencia | pesos }}</dd>
+    {% endif %}
+  </dl>
+  {% if r.productos %}
+  <h2 class="separado">Productos vendidos</h2>
+  <table class="tabla">
+    <thead><tr><th>Producto</th><th>Cantidad</th><th>Valor</th></tr></thead>
+    <tbody>{% for p in r.productos %}<tr><td>{{ p.nombre }}</td><td>{{ p.cantidad }}</td><td>{{ p.valor | pesos }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Hola, {{ usuario.nombre }}</h1>
+<p class="nota">{% if caja %}Caja abierta desde las {{ caja.abierta | hora }} por {{ caja.abierta_por_nombre }}.{% else %}La caja está cerrada.{% endif %}</p>
+<div class="modulos">
+  <a class="modulo" href="/mesas"><strong>Mesas</strong><span>Abre mesas y toma pedidos</span></a>
+  <a class="modulo" href="/pedidos"><strong>Pedidos</strong><span>Para llevar y domicilios</span></a>
+  <a class="modulo" href="/cocina"><strong>Cocina</strong><span>Platos por preparar, en vivo</span></a>
+  <a class="modulo" href="/caja"><strong>Caja</strong><span>Abrir, cobrar y cerrar el turno</span></a>
+  <a class="modulo" href="/menu"><strong>Menú</strong><span>Categorías, productos, precios y stock</span></a>
+  <a class="modulo" href="/mesas/gestionar"><strong>Local</strong><span>Mesas y domiciliarios</span></a>
+  <a class="modulo" href="/usuarios"><strong>Usuarios</strong><span>Cuentas y roles</span></a>
+  <a class="modulo" href="/respaldos"><strong>Respaldos</strong><span>Copias de la base de datos</span></a>
+</div>
+{% endblock %}
