@@ -186,3 +186,19 @@ def sesion_db(ruta: Path) -> Iterator[sqlite3.Connection]:
         yield con
     finally:
         con.close()
+
+
+@contextmanager
+def transaccion(con: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """Transacción que toma el candado de escritura desde el inicio (BEGIN IMMEDIATE).
+
+    Así, lo que se lee para decidir (stock, mesa libre, siguiente número) no puede
+    cambiar por otro equipo antes de escribir. Si algo falla, no queda nada a medias.
+    """
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        yield con
+    except BaseException:
+        con.rollback()
+        raise
+    con.commit()
