@@ -3,19 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c2410c">
   <title>{% block titulo %}Restaurante{% endblock %}</title>
   <link rel="stylesheet" href="/static/estilos.css">
+  <link rel="manifest" href="/static/manifest.json">
 </head>
 <body>
   {% if usuario %}
+  {% set rol = usuario.rol %}
   <header class="barra">
     <a class="marca" href="/">{{ usuario.negocio }}</a>
-    <span class="quien">{{ usuario.nombre }} · {{ NOMBRE_ROL[usuario.rol] }}</span>
+    <nav class="menu-nav">
+      {% if rol in ('admin', 'mesero', 'cajero') %}<a href="/mesas">Mesas</a><a href="/pedidos">Pedidos</a>{% endif %}
+      {% if rol in ('admin', 'cocina') %}<a href="/cocina">Cocina</a>{% endif %}
+      {% if rol in ('admin', 'cajero') %}<a href="/caja">Caja</a>{% endif %}
+      {% if rol == 'admin' %}<a href="/menu">Menú</a><a href="/mesas/gestionar">Local</a><a href="/usuarios">Usuarios</a>{% endif %}
+    </nav>
+    <span class="quien">{{ usuario.nombre }} · {{ NOMBRE_ROL[rol] }}</span>
     <form method="post" action="/salir"><button class="boton secundario">Salir</button></form>
   </header>
   {% endif %}
   <main class="contenido">
+    {% if request.query_params.get('error') %}<p class="error">{{ request.query_params.get('error') }}</p>{% endif %}
+    {% if request.query_params.get('ok') %}<p class="exito">{{ request.query_params.get('ok') }}</p>{% endif %}
     {% block contenido %}{% endblock %}
   </main>
+  {% if vivo %}<script src="/static/vivo.js" defer></script>{% endif %}
 </body>
 </html>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Mesas{% endblock %}
+{% block contenido %}
+<h1>Mesas</h1>
+{% if not mesas %}<p class="nota">Aún no hay mesas. {% if usuario.rol == 'admin' %}<a href="/mesas/gestionar">Créalas aquí</a>.{% else %}Pídele al administrador que las cree.{% endif %}</p>{% endif %}
+<div class="mesas">
+  {% for m in mesas %}
+  <form method="post" action="/mesas/{{ m.id }}/abrir">
+    <button class="mesa {{ 'ocupada' if m.pedido_id else 'libre' }} {{ 'con-listos' if m.listos }}">
+      <span class="mesa-num">{{ m.numero }}</span>
+      {% if m.zona %}<span class="mesa-zona">{{ m.zona }}</span>{% endif %}
+      {% if m.pedido_id %}
+        <span class="mesa-total">{{ m.total | pesos }}</span>
+        {% if m.listos %}<span class="etiqueta listo">{{ m.listos }} listo(s)</span>{% endif %}
+        {% if m.sin_enviar %}<span class="etiqueta pendiente">{{ m.sin_enviar }} sin enviar</span>{% endif %}
+      {% else %}<span class="mesa-estado">Libre</span>{% endif %}
+    </button>
+  </form>
+  {% endfor %}
+</div>
+{% if otros %}
+<h2 class="separado">Para llevar y domicilios</h2>
+<ul class="lista">
+  {% for p in otros %}
+  <li><a href="/pedidos/{{ p.id }}">#{{ p.numero }} · {{ TIPO_PEDIDO[p.tipo] }}{% if p.cliente %} · {{ p.cliente }}{% endif %}</a>
+    <span>{{ p.valor | pesos }}{% if p.listos %} · <span class="etiqueta listo">{{ p.listos }} listo(s)</span>{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

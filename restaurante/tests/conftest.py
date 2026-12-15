@@ -11,6 +11,11 @@ from app.main import crear_app
 
 
 @pytest.fixture
+def ruta_db(tmp_path: Path) -> Path:
+    return tmp_path / "prueba.db"
+
+
+@pytest.fixture
 def cliente(tmp_path: Path) -> Iterator[TestClient]:
     config = Config(ruta_db=tmp_path / "prueba.db", secreto=b"secreto-de-prueba")
     with TestClient(crear_app(config)) as c:

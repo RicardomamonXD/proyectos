@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Pedidos{% endblock %}
+{% block contenido %}
+<h1>Pedidos abiertos</h1>
+<div class="columnas">
+  <section class="tarjeta">
+    {% if pedidos %}
+    <div class="desliza"><table class="tabla">
+      <thead><tr><th>#</th><th>Tipo</th><th>Mesa / cliente</th><th>Entrega</th><th>Valor</th></tr></thead>
+      <tbody>
+      {% for p in pedidos %}
+      <tr>
+        <td><a href="/pedidos/{{ p.id }}">#{{ p.numero }}</a></td>
+        <td>{{ TIPO_PEDIDO[p.tipo] }}</td>
+        <td>{% if p.mesa %}Mesa {{ p.mesa }}{% else %}{{ p.cliente or p.notas or '—' }}{% endif %}</td>
+        <td>{% if p.tipo == 'domicilio' %}{{ ENTREGA[p.entrega] }}{% if p.domiciliario %} · {{ p.domiciliario }}{% endif %}{% elif p.listos %}<span class="etiqueta listo">{{ p.listos }} listo(s)</span>{% endif %}</td>
+        <td>{{ p.valor | pesos }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="nota">No hay pedidos abiertos.</p>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h2>Nuevo pedido sin mesa</h2>
+    <form method="post" action="/pedidos" class="formulario">
+      <label>Tipo
+        <select name="tipo"><option value="llevar">Para llevar</option><option value="domicilio">Domicilio</option></select>
+      </label>
+      <label>Nombre del cliente <input name="nombre"></label>
+      <label>Teléfono <input name="telefono" inputmode="tel"></label>
+      <label>Dirección (domicilio) <input name="direccion"></label>
+      <label>Notas <input name="notas"></label>
+      <button class="boton">Crear pedido</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

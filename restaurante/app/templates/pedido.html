@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido #{{ pedido.numero }}{% endblock %}
+{% block contenido %}
+{% set abierto = pedido.estado == 'abierto' %}
+{% set puede_cobrar = usuario.rol in ('admin', 'cajero') %}
+{% set puede_pedir = usuario.rol in ('admin', 'cajero', 'mesero') %}
+<div class="encabezado">
+  <h1>#{{ pedido.numero }} · {% if pedido.mesa %}Mesa {{ pedido.mesa }}{% else %}{{ TIPO_PEDIDO[pedido.tipo] }}{% endif %}</h1>
+  <span class="etiqueta {{ pedido.estado }}">{{ pedido.estado | capitalize }}</span>
+</div>
+{% if pedido.cliente %}<p class="nota">{{ pedido.cliente }} · {{ pedido.telefono }}{% if pedido.direccion %} · {{ pedido.direccion }}{% endif %}</p>{% endif %}
+{% if pedido.notas %}<p class="nota">{{ pedido.notas }}</p>{% endif %}
+
+<div class="columnas">
+  <section class="tarjeta" id="platos">
+    <h2>Platos</h2>
+    {% if not lineas %}<p class="nota">Aún no hay platos. Agrégalos desde el menú.</p>{% endif %}
+    <ul class="lineas">
+      {% for l in lineas %}
+      <li class="linea {{ l.estado }}">
+        {% if abierto and l.estado == 'pendiente' and puede_pedir %}
+        <form method="post" action="/lineas/{{ l.id }}" class="linea-edit">
+          <input name="cantidad" value="{{ l.cantidad }}" inputmode="numeric" class="cant" aria-label="Cantidad">
+          <span class="linea-nombre">{{ l.nombre }}</span>
+          <input name="nota" value="{{ l.nota }}" placeholder="Nota (sin cebolla…)" class="nota-input">
+          <button class="boton secundario">Guardar</button>
+        </form>
+        {% else %}
+        <div class="linea-fija">
+          <span class="cant">{{ l.cantidad }}×</span>
+          <span class="linea-nombre">{{ l.nombre }}{% if l.nota %} <em>({{ l.nota }})</em>{% endif %}</span>
+        </div>
+        {% endif %}
+        <div class="linea-pie">
+          <span class="etiqueta {{ l.estado }}">{{ ESTADO_LINEA[l.estado] }}</span>
+          <span>{{ (l.cantidad * l.precio_unitario) | pesos }}</span>
+          {% if abierto and l.estado == 'listo' and puede_pedir %}
+          <form method="post" action="/lineas/{{ l.id }}/entregar"><button class="boton secundario">Entregado</button></form>
+          {% endif %}
+          {% if abierto and puede_pedir and (l.estado == 'pendiente' or puede_cobrar) %}
+          <form method="post" action="/lineas/{{ l.id }}/quitar"><button class="boton peligro">Quitar</button></form>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="total">Total <strong>{{ total | pesos }}</strong></p>
+    {% if abierto and puede_pedir %}
+    <div class="acciones">
+      {% if lineas | selectattr('estado', 'equalto', 'pendiente') | list %}
+      <form method="post" action="/pedidos/{{ pedido.id }}/enviar"><button class="boton grande">Enviar a cocina</button></form>
+      {% endif %}
+      {% if lineas | selectattr('estado', 'equalto', 'listo') | list %}
+      <form method="post" action="/pedidos/{{ pedido.id }}/entregar"><button class="boton secundario">Marcar listos como entregados</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if pedido.tipo == 'domicilio' and abierto %}
+    <h2 class="separado">Domicilio</h2>
+    <form method="post" action="/pedidos/{{ pedido.id }}/domiciliario" class="en-linea">
+      <select name="domiciliario_id" aria-label="Domiciliario">
+        <option value="">Sin asignar</option>
+        {% for d in domiciliarios %}<option value="{{ d.id }}" {{ 'selected' if d.id == pedido.domiciliario_id }}>{{ d.nombre }}</option>{% endfor %}
+      </select>
+      <button class="boton secundario">Asignar</button>
+    </form>
+    <p class="nota">Estado: {{ ENTREGA[pedido.entrega] }}</p>
+    <div class="acciones">
+      {% if pedido.entrega == '' %}<form method="post" action="/pedidos/{{ pedido.id }}/entrega"><input type="hidden" name="estado" value="en_camino"><button class="boton secundario">Despachar</button></form>{% endif %}
+      {% if pedido.entrega == 'en_camino' %}<form method="post" action="/pedidos/{{ pedido.id }}/entrega"><input type="hidden" name="estado" value="entregado"><button class="boton secundario">Entregado al cliente</button></form>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if abierto and puede_cobrar %}
+    <h2 class="separado">Cobrar</h2>
+    {% if caja %}
+    <form method="post" action="/pedidos/{{ pedido.id }}/cobrar" class="en-linea">
+      <select name="metodo" aria-label="Método de pago">
+        {% for k, v in METODOS_PAGO.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+      </select>
+      <button class="boton">Cobrar {{ total | pesos }}</button>
+    </form>
+    {% else %}<p class="nota">Abre la <a href="/caja">caja</a> para poder cobrar.</p>{% endif %}
+    <form method="post" action="/pedidos/{{ pedido.id }}/anular" class="separado" onsubmit="return confirm('¿Anular este pedido?')">
+      <button class="boton peligro">Anular pedido</button>
+    </form>
+    {% endif %}
+    {% if not abierto %}<p class="nota">Pedido {{ pedido.estado }}{% if pedido.metodo_pago %} con {{ METODOS_PAGO[pedido.metodo_pago] | lower }}{% endif %}.</p>{% endif %}
+  </section>
+
+  {% if abierto and puede_pedir %}
+  <section class="tarjeta seccion-menu">
+    <h2>Agregar del menú</h2>
+    <form method="post" action="/pedidos/{{ pedido.id }}/agregar" class="formulario" id="agregar">
+      <label>Nota para cocina (opcional) <input name="nota" placeholder="Sin cebolla, término medio…"></label>
+      <label>Cantidad <input name="cantidad" value="1" inputmode="numeric"></label>
+      {% for cat, productos in grupos %}
+      <div class="categoria">
+        <h3>{{ cat.nombre }}</h3>
+        <div class="productos">
+          {% for p in productos %}
+          <button name="producto_id" value="{{ p.id }}" class="producto" {{ 'disabled' if p.controla_stock and p.stock <= 0 }}>
+            <span>{{ p.nombre }}</span><span class="precio">{{ p.precio | pesos }}{% if p.controla_stock %} · {{ p.stock }} disp.{% endif %}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}<p class="nota">El menú está vacío.</p>
+      {% endfor %}
+    </form>
+    <a href="#platos" class="boton ir-pedido"><span>Ver pedido ({{ lineas | sum(attribute='cantidad') }})</span><span>{{ total | pesos }}</span></a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

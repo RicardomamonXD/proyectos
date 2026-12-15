@@ -32,6 +32,113 @@ MIGRACIONES: tuple[str, ...] = (
         actualizado TEXT NOT NULL
     );
     """,
+    """
+    CREATE TABLE categoria (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        nombre TEXT NOT NULL,
+        orden INTEGER NOT NULL DEFAULT 0,
+        activo INTEGER NOT NULL DEFAULT 1,
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL
+    );
+    CREATE TABLE producto (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        categoria_id TEXT NOT NULL REFERENCES categoria(id),
+        nombre TEXT NOT NULL,
+        precio INTEGER NOT NULL CHECK (precio >= 0),
+        controla_stock INTEGER NOT NULL DEFAULT 0,
+        stock INTEGER NOT NULL DEFAULT 0,
+        activo INTEGER NOT NULL DEFAULT 1,
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL
+    );
+    CREATE TABLE mesa (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        numero TEXT NOT NULL,
+        zona TEXT NOT NULL DEFAULT '',
+        activo INTEGER NOT NULL DEFAULT 1,
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL,
+        UNIQUE (negocio_id, numero)
+    );
+    CREATE TABLE cliente (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        nombre TEXT NOT NULL,
+        telefono TEXT NOT NULL,
+        direccion TEXT NOT NULL DEFAULT '',
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL,
+        UNIQUE (negocio_id, telefono)
+    );
+    CREATE TABLE domiciliario (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        nombre TEXT NOT NULL,
+        telefono TEXT NOT NULL DEFAULT '',
+        activo INTEGER NOT NULL DEFAULT 1,
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL
+    );
+    CREATE TABLE caja (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        abierta_por TEXT NOT NULL REFERENCES usuario(id),
+        base INTEGER NOT NULL CHECK (base >= 0),
+        abierta TEXT NOT NULL,
+        cerrada_por TEXT REFERENCES usuario(id),
+        cerrada TEXT,
+        efectivo_contado INTEGER
+    );
+    CREATE UNIQUE INDEX una_caja_abierta ON caja(negocio_id) WHERE cerrada IS NULL;
+    CREATE TABLE pedido (
+        id TEXT PRIMARY KEY,
+        negocio_id TEXT NOT NULL REFERENCES negocio(id) ON DELETE CASCADE,
+        numero INTEGER NOT NULL,
+        tipo TEXT NOT NULL CHECK (tipo IN ('mesa', 'llevar', 'domicilio')),
+        mesa_id TEXT REFERENCES mesa(id),
+        cliente_id TEXT REFERENCES cliente(id),
+        domiciliario_id TEXT REFERENCES domiciliario(id),
+        entrega TEXT NOT NULL DEFAULT '' CHECK (entrega IN ('', 'en_camino', 'entregado')),
+        estado TEXT NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto', 'pagado', 'anulado')),
+        metodo_pago TEXT CHECK (metodo_pago IN ('efectivo', 'tarjeta', 'transferencia')),
+        total INTEGER NOT NULL DEFAULT 0,
+        caja_id TEXT REFERENCES caja(id),
+        creado_por TEXT NOT NULL REFERENCES usuario(id),
+        cerrado_por TEXT REFERENCES usuario(id),
+        notas TEXT NOT NULL DEFAULT '',
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL,
+        UNIQUE (negocio_id, numero)
+    );
+    CREATE UNIQUE INDEX un_pedido_por_mesa ON pedido(mesa_id)
+        WHERE estado = 'abierto' AND mesa_id IS NOT NULL;
+    CREATE TABLE pedido_linea (
+        id TEXT PRIMARY KEY,
+        pedido_id TEXT NOT NULL REFERENCES pedido(id) ON DELETE CASCADE,
+        producto_id TEXT NOT NULL REFERENCES producto(id),
+        nombre TEXT NOT NULL,
+        cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+        precio_unitario INTEGER NOT NULL,
+        nota TEXT NOT NULL DEFAULT '',
+        estado TEXT NOT NULL DEFAULT 'pendiente'
+            CHECK (estado IN ('pendiente', 'en_cocina', 'listo', 'entregado')),
+        creado TEXT NOT NULL,
+        actualizado TEXT NOT NULL
+    );
+    CREATE INDEX linea_por_estado ON pedido_linea(estado);
+    CREATE TABLE cambio_precio_pendiente (
+        id TEXT PRIMARY KEY,
+        producto_id TEXT NOT NULL REFERENCES producto(id) ON DELETE CASCADE,
+        precio_nuevo INTEGER NOT NULL CHECK (precio_nuevo >= 0),
+        pedido_por TEXT NOT NULL REFERENCES usuario(id),
+        creado TEXT NOT NULL,
+        aplicado TEXT
+    );
+    """,
 )
 
 

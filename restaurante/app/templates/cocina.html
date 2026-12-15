@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Cocina{% endblock %}
+{% block contenido %}
+<h1>Cocina</h1>
+{% if not grupos %}<p class="nota grande-nota">No hay platos por preparar.</p>{% endif %}
+<div class="comandas">
+  {% for primera, lineas in grupos %}
+  {% set falta = lineas | selectattr('estado', 'equalto', 'en_cocina') | list %}
+  <article class="comanda {{ 'terminada' if not falta }}">
+    <header>
+      <strong>#{{ primera.numero }} · {% if primera.mesa %}Mesa {{ primera.mesa }}{% else %}{{ TIPO_PEDIDO[primera.tipo] }}{% endif %}</strong>
+      <span class="nota">desde {{ lineas[0].actualizado | hora }}</span>
+    </header>
+    <ul>
+      {% for l in lineas %}
+      <li class="{{ l.estado }}">
+        <span><b>{{ l.cantidad }}×</b> {{ l.nombre }}{% if l.nota %}<br><em>{{ l.nota }}</em>{% endif %}</span>
+        {% if l.estado == 'en_cocina' %}
+        <form method="post" action="/cocina/lineas/{{ l.id }}/listo"><button class="boton secundario">Listo</button></form>
+        {% else %}<span class="etiqueta listo">Listo</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if falta %}
+    <form method="post" action="/cocina/pedidos/{{ primera.pedido_id }}/listo"><button class="boton grande">Todo listo</button></form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

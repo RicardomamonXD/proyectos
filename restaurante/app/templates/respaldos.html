@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Respaldos{% endblock %}
+{% block contenido %}
+<h1>Respaldos</h1>
+<section class="tarjeta">
+  <p class="nota">Se crea una copia automática al cerrar cada caja; se guardan las últimas 30 en la carpeta <code>data/respaldos</code>. Cópialas de vez en cuando a una USB.</p>
+  <form method="post" action="/respaldos"><button class="boton">Crear respaldo ahora</button></form>
+  {% if archivos %}
+  <ul class="lista separado">{% for a in archivos %}<li><span>{{ a.name }}</span><span>{{ (a.stat().st_size / 1024) | round(1) }} KB</span></li>{% endfor %}</ul>
+  {% else %}<p class="nota separado">Aún no hay respaldos.</p>{% endif %}
+</section>
+{% endblock %}
