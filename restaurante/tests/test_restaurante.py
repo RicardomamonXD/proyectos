@@ -46,7 +46,7 @@ def test_dia_completo_mesa(con_admin: TestClient, ruta_db: Path) -> None:
     c.post(f"/pedidos/{pedido}/agregar", data={"producto_id": ids["gaseosa"]})  # se suma a la línea
     assert _valor(ruta_db, "SELECT COUNT(*) FROM pedido_linea WHERE pedido_id = ?", pedido) == 3
     assert "Mesa 1" in c.get(f"/pedidos/{pedido}").text
-    assert "$ 58.000" in c.get("/mesas").text
+    assert "$\u00a058.000" in c.get("/mesas").text
     c.post(f"/pedidos/{pedido}/enviar")
     assert _valor(ruta_db, "SELECT COUNT(*) FROM pedido_linea WHERE estado = 'en_cocina'") == 3
 
@@ -70,14 +70,14 @@ def test_dia_completo_mesa(con_admin: TestClient, ruta_db: Path) -> None:
     # Cajero cobra: descuenta stock, libera la mesa y cierra caja con informe.
     entrar(c, "caro")
     r = c.post(f"/pedidos/{pedido}/cobrar", data={"metodo": "efectivo"})
-    assert "$ 58.000" in r.text
+    assert "$\u00a058.000" in r.text
     assert _valor(ruta_db, "SELECT stock FROM producto WHERE id = ?", ids["gaseosa"]) == 1
     assert _valor(ruta_db, "SELECT estado FROM pedido WHERE id = ?", pedido) == "pagado"
     assert "Libre" in c.get("/mesas").text
     r = c.post("/caja/cerrar", data={"efectivo": "107000"})
     assert "Informe de caja" in r.text
-    assert "$ 108.000" in r.text  # efectivo esperado = 50.000 + 58.000
-    assert "$ -1.000" in r.text  # faltó mil
+    assert "$\u00a0108.000" in r.text  # efectivo esperado = 50.000 + 58.000
+    assert "-$\u00a01.000" in r.text  # faltó mil
     caja = id_de(ruta_db, "SELECT id FROM caja")
     csv = c.get(f"/caja/{caja}/informe.csv")
     assert csv.headers["content-type"].startswith("text/csv")
@@ -306,3 +306,26 @@ def test_mesa_ocupada_no_se_desactiva(con_admin: TestClient, ruta_db: Path) -> N
         follow_redirects=False,
     )
     assert "Ya%20existe" in r.headers["location"]
+
+
+def test_stock_se_reserva_entre_pedidos_abiertos(con_admin: TestClient, ruta_db: Path) -> None:
+    """Lo que ya está pedido en otra mesa no se puede volver a ofrecer (gaseosa: stock 3)."""
+    ids = montar_menu(con_admin, ruta_db)
+    p1 = pedido_de(con_admin.post(f"/mesas/{ids['mesa1']}/abrir", follow_redirects=False).headers["location"])
+    p2 = pedido_de(con_admin.post(f"/mesas/{ids['mesa2']}/abrir", follow_redirects=False).headers["location"])
+    con_admin.post(f"/pedidos/{p1}/agregar", data={"producto_id": ids["gaseosa"], "cantidad": "2"})
+    r = con_admin.post(
+        f"/pedidos/{p2}/agregar",
+        data={"producto_id": ids["gaseosa"], "cantidad": "2"},
+        headers={"referer": f"http://x/pedidos/{p2}"},
+        follow_redirects=False,
+    )
+    assert "Solo%20quedan%201" in r.headers["location"]
+    # El menú del mesero muestra lo que de verdad queda.
+    assert "1 disp." in con_admin.get(f"/pedidos/{p2}").text
+    con_admin.post(f"/pedidos/{p2}/agregar", data={"producto_id": ids["gaseosa"], "cantidad": "1"})
+    pagina = con_admin.get(f"/pedidos/{p2}").text
+    assert "Agotado" in pagina
+    # Al anular el primer pedido, sus gaseosas vuelven a quedar disponibles.
+    con_admin.post(f"/pedidos/{p1}/anular")
+    assert "2 disp." in con_admin.get(f"/pedidos/{p2}").text

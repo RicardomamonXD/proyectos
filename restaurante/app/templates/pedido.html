@@ -100,8 +100,9 @@
         <h3>{{ cat.nombre }}</h3>
         <div class="productos">
           {% for p in productos %}
-          <button name="producto_id" value="{{ p.id }}" class="producto" {{ 'disabled' if p.controla_stock and p.stock <= 0 }}>
-            <span>{{ p.nombre }}</span><span class="precio">{{ p.precio | pesos }}{% if p.controla_stock %} · {{ p.stock }} disp.{% endif %}</span>
+          {% set agotado = p.controla_stock and p.disponible <= 0 %}
+          <button name="producto_id" value="{{ p.id }}" class="producto" {{ 'disabled' if agotado }}>
+            <span>{{ p.nombre }}</span><span class="precio">{{ p.precio | pesos }}{% if agotado %} · Agotado{% elif p.controla_stock %} · {{ p.disponible }} disp.{% endif %}</span>
           </button>
           {% endfor %}
         </div>

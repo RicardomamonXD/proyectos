@@ -22,8 +22,13 @@ COOKIE = "sesion"
 
 
 def pesos(valor: int | None) -> str:
-    """Formatea un valor en pesos sin decimales: 12500 -> '$ 12.500'."""
-    return "$ " + f"{valor or 0:,}".replace(",", ".")
+    """Formatea pesos sin decimales: 12500 -> '$ 12.500', -1000 -> '-$ 1.000'.
+
+    El espacio es no separable para que el valor nunca se parta en dos renglones.
+    """
+    valor = valor or 0
+    signo = "-" if valor < 0 else ""
+    return f"{signo}$\u00a0" + f"{abs(valor):,}".replace(",", ".")
 
 
 # Colombia no cambia de horario en el año; se puede ajustar con RESTAURANTE_UTC_OFFSET.
@@ -146,10 +151,13 @@ def ir_a(url: str) -> RedirectResponse:
     return RedirectResponse(url, status_code=303)
 
 
-def a_entero(texto: str, minimo: int = 0) -> int | None:
+MAXIMO_ENTERO = 10**12  # un billón: tope para precios y dinero, muy por debajo del límite de SQLite
+
+
+def a_entero(texto: str, minimo: int = 0, maximo: int = MAXIMO_ENTERO) -> int | None:
     """Convierte texto de un formulario a entero (acepta '12.500'); None si no es válido."""
     limpio = texto.strip().replace(".", "").replace(",", "").replace("$", "").replace(" ", "")
-    if not limpio.lstrip("-").isdigit():
+    if not limpio.lstrip("-").isdigit() or len(limpio) > 15:
         return None
     valor = int(limpio)
-    return valor if valor >= minimo else None
+    return valor if minimo <= valor <= maximo else None

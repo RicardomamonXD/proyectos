@@ -131,3 +131,21 @@ code { background: var(--fondo); padding: 0 .25rem; border-radius: 4px; }
   .linea-edit .linea-nombre { grid-column: 2 / 4; }
   .linea-edit .nota-input { grid-column: 1 / 3; min-width: 0; }
 }
+.centrado { text-align: center; }
+.pasos { text-align: left; padding-left: 1.25rem; }
+.qr svg { width: 220px; height: 220px; margin: .5rem auto; display: block; }
+.direccion { font-size: 1.3rem; font-weight: 700; word-break: break-all; }
+.centrado details ul { text-align: left; padding-left: 1.2rem; }
+
+/* Objetivos táctiles de al menos 24 px (WCAG 2.2, 2.5.8): medidos con tests/e2e/recorrido.js */
+.marca { display: inline-block; padding: .5rem 0; }
+.tabla td a { display: inline-block; padding: .45rem 0; }
+.enlace-tactil { display: inline-block; padding: .5rem 0; }
+
+/* Menú: mismas columnas en todas las categorías para que queden alineadas */
+.tabla-menu { table-layout: fixed; min-width: 520px; }
+.tabla-menu .col-precio { width: 8.5rem; }
+.tabla-menu .col-stock { width: 4.5rem; }
+.tabla-menu .col-estado { width: 5.5rem; }
+.tabla-menu .col-accion { width: 5.5rem; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
