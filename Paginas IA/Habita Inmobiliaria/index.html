@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habita · Casas y apartamentos en venta y arriendo</title>
+<meta name="description" content="Plantilla para inmobiliaria: buscador con filtros, mapa con ubicaciones, favoritos, ficha del inmueble, simulador de crédito hipotecario y contacto por WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b57'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%23ff5a3c'%3EH%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#0f3b57">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Habita · Casas y apartamentos en venta y arriendo">
+<meta property="og:description" content="Plantilla para inmobiliaria: buscador con filtros, mapa con ubicaciones, favoritos, ficha del inmueble, simulador de crédito hipotecario y contacto por WhatsApp.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1820);--ink:light-dark(#0f2533,#ecf3f7);--soft:light-dark(#516674,#a4b6c2);--sea:#0f3b57;--sand:light-dark(#f1ebe3,#13242f);--hot:#ff5a3c;--hott:light-dark(#d23d20,#ff8a70);--line:light-dark(#e2e6ea,#243845)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0 0 .4em;line-height:1.06;letter-spacing:-.025em;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px)}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;background:var(--hot);color:#1a0600;font-weight:700;border:0;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.d{background:var(--sea)}
+:root[data-theme=dark] .btn{color:#1a0600}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#1a0600}}
+.btn.d{color:#fff!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:70px}
+.logo{font-weight:800;font-size:22px;text-decoration:none;display:flex;gap:8px;align-items:center;flex:none}
+.logo svg{width:28px;height:28px}
+.top nav{display:flex;gap:20px;margin-left:auto;font-weight:500;font-size:15px}.top nav a{text-decoration:none;white-space:nowrap}
+.favC{font-weight:700}
+@media(max-width:760px){.top nav a:not(.favC){display:none}}
+.hero{background:var(--sea);color:#e9f1f6;padding:56px 0 110px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(36px,5.4vw,64px);max-width:16ch}
+.hero p{font-size:19px;color:#b9cfdc;max-width:50ch}
+.skyline{position:absolute;right:0;bottom:0;width:min(560px,60vw);opacity:.95}
+@media(max-width:760px){.skyline{opacity:.25}}
+.search{position:relative;z-index:2;margin:-64px auto 0;max-width:1240px;background:var(--bg);border-radius:18px;box-shadow:0 20px 50px #0f3b5733;padding:18px;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.search label{font-size:13px;font-weight:700;display:block;margin-bottom:4px;color:var(--soft)}
+.search select,.search input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:inherit;font:inherit}
+.seg{display:inline-flex;background:var(--sand);border-radius:12px;padding:4px;align-self:end}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:none;color:inherit;font:700 15px "Plus Jakarta Sans";cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+@media(max-width:1000px){.search{grid-template-columns:1fr 1fr;margin:-64px 16px 0}.seg{grid-column:1/-1;justify-self:start}.search .btn{grid-column:1/-1}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15L16 5l12 10v13H4z" fill="#ff5a3c"/><rect x="13" y="19" width="6" height="9" fill="#fff"/></svg>Habita</a>
+  <nav aria-label="Principal"><a href="#resultados">Buscar</a><a href="#credito">Simular crédito</a><a href="#publicar">Publicar inmueble</a><a href="#" class="favC" id="favC">♥ 0</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <h1>Encuentra tu próximo hogar en Cali y alrededores</h1>
+  <p>Inmuebles verificados por nuestros asesores, con fotos reales y precio claro. Agenda la visita en un mensaje.</p>
+  <svg class="skyline" viewBox="0 0 560 300" aria-hidden="true"><g fill="#174e70"><rect x="20" y="120" width="70" height="180"/><rect x="100" y="60" width="90" height="240"/><rect x="200" y="140" width="60" height="160"/><rect x="270" y="30" width="80" height="270"/><rect x="360" y="110" width="70" height="190"/><rect x="440" y="160" width="100" height="140"/></g><g fill="#ffd27a" opacity=".9"><rect x="114" y="80" width="14" height="14"/><rect x="146" y="80" width="14" height="14"/><rect x="114" y="112" width="14" height="14"/><rect x="146" y="144" width="14" height="14"/><rect x="286" y="50" width="14" height="14"/><rect x="318" y="82" width="14" height="14"/><rect x="286" y="114" width="14" height="14"/><rect x="374" y="130" width="12" height="12"/><rect x="402" y="160" width="12" height="12"/><rect x="36" y="140" width="12" height="12"/><rect x="60" y="172" width="12" height="12"/></g><path d="M440 160l50-40 50 40z" fill="#ff5a3c"/></svg>
+</div></section>
+<form class="search" id="sf" role="search" aria-label="Buscar inmuebles">
+  <div class="seg" role="group" aria-label="Operación"><button type="button" aria-pressed="true" data-op="Venta">Comprar</button><button type="button" aria-pressed="false" data-op="Arriendo">Arrendar</button></div>
+  <div><label for="fz">Zona</label><select id="fz"></select></div>
+  <div><label for="ft">Tipo</label><select id="ft"><option value="">Todos</option><option>Apartamento</option><option>Casa</option><option>Apartaestudio</option></select></div>
+  <div><label for="fr">Habitaciones</label><select id="fr"><option value="0">Cualquiera</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option></select></div>
+  <div><label for="fp">Precio máximo</label><select id="fp"></select></div>
+  <button class="btn">Buscar</button>
+</form>
+
+<style>
+.res{padding:50px 0}
+.res .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.res .head span{color:var(--soft)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.home{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;transition:box-shadow .2s,border-color .2s}
+.home.hl{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.home .ph{position:relative;aspect-ratio:16/10;display:block;border:0;padding:0;cursor:pointer;width:100%}
+.home .ph svg{width:100%;height:100%;display:block}
+.home .tg{position:absolute;left:12px;top:12px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.home .fv{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-size:18px}
+.home .fv[aria-pressed=true]{color:var(--hot)}
+.home .in{padding:14px 16px 16px;display:grid;gap:4px}
+.home .pr{font-size:21px;font-weight:800}.home .pr small{font-size:13px;color:var(--soft);font-weight:500}
+.home .lo{color:var(--soft);font-size:14px}
+.home .ft{display:flex;gap:14px;font-size:14px;margin-top:4px;flex-wrap:wrap}
+.map{position:sticky;top:90px;border-radius:18px;overflow:hidden;background:var(--sand);aspect-ratio:4/5}
+.map svg{width:100%;height:100%;display:block}
+.pin{cursor:pointer}
+.pin rect{fill:var(--bg);stroke:var(--sea);stroke-width:2}
+.pin text{font:700 12px "Plus Jakarta Sans";fill:var(--ink)}
+.pin.on rect{fill:var(--hot);stroke:var(--hot)}.pin.on text{fill:#fff}
+.none{grid-column:1/-1;padding:40px;text-align:center;background:var(--sand);border-radius:18px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.map{position:static;aspect-ratio:16/10;order:-1}}
+@media(max-width:620px){.list{grid-template-columns:1fr}}
+</style>
+<section class="res" id="resultados"><div class="wrap">
+  <div class="head"><h2 id="rt">Inmuebles en venta</h2><span id="rc"></span></div>
+  <div class="layout"><div class="list" id="list" aria-live="polite"></div><div class="map" id="map" role="group" aria-label="Mapa de ubicación de los inmuebles"></div></div>
+  <p style="font-size:13px;color:var(--soft);margin-top:20px">Inmuebles, precios y mapa de muestra.</p>
+</div></section>
+
+<style>
+.credit{background:var(--sand);padding:70px 0}
+.credit .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.calc{background:var(--bg);border-radius:18px;padding:26px;display:grid;gap:10px}
+.calc label{display:flex;justify-content:space-between;font-weight:700;gap:10px;font-size:15px}
+.calc output{font-weight:800}
+.calc input{width:100%;accent-color:var(--hot);min-height:30px}
+.out{background:var(--sea);color:#fff;border-radius:14px;padding:18px;margin-top:6px}
+.out b{display:block;font-size:clamp(30px,3.6vw,42px);line-height:1.1}
+.out small{color:#b9cfdc}
+.pub{padding:70px 0}
+.pub .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:var(--hot);color:#1a0600;border-radius:22px;padding:40px}
+.pub p{font-size:18px;margin:0;max-width:52ch}
+.pub .btn{background:#1a0600;color:#fff}
+@media(max-width:900px){.credit .wrap{grid-template-columns:1fr}}
+dialog{border:0;border-radius:22px;padding:0;width:min(860px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0b1820cc}
+.det .ph svg{width:100%;height:auto;display:block}
+.det .bd{padding:24px;display:grid;gap:10px;position:relative}
+.det .x{position:absolute;right:16px;top:-26px;width:52px;height:52px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer;font-size:20px;box-shadow:0 4px 14px #0003}
+.det ul{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.det li{background:var(--sand);padding:6px 12px;border-radius:999px;font-size:14px}
+.det .acts{display:flex;gap:10px;flex-wrap:wrap}
+footer{background:var(--sea);color:#b9cfdc;padding:36px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section class="credit" id="credito"><div class="wrap">
+  <div><h2>¿Cuánto pagarías al mes?</h2><p style="color:var(--soft);font-size:18px">Simula tu crédito hipotecario con valores de referencia. La tasa y las condiciones finales las define tu banco.</p></div>
+  <div class="calc">
+    <label for="cv">Valor del inmueble <output id="cvo"></output></label><input type="range" id="cv" min="150000000" max="1200000000" step="10000000" value="380000000">
+    <label for="ci">Cuota inicial <output id="cio"></output></label><input type="range" id="ci" min="10" max="50" step="5" value="30">
+    <label for="cy">Plazo <output id="cyo"></output></label><input type="range" id="cy" min="5" max="30" step="1" value="20">
+    <label for="cr">Tasa efectiva anual <output id="cro"></output></label><input type="range" id="cr" min="8" max="18" step=".5" value="12.5">
+    <div class="out" aria-live="polite"><small>Cuota mensual estimada</small><b id="cq">—</b><small id="cd"></small></div>
+  </div>
+</div></section>
+<section class="pub" id="publicar"><div class="wrap"><div><h2>¿Quieres vender o arrendar?</h2><p>Publicamos tu inmueble con fotos profesionales y te enviamos solo interesados que ya pasaron un primer filtro.</p></div><a class="btn" id="pubWa" href="#" target="_blank" rel="noopener">Publicar mi inmueble</a></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dT"><article class="det"><div class="ph" id="dP"></div><div class="bd"><button class="x" id="dX" aria-label="Cerrar">✕</button><span id="dS" style="color:var(--soft)"></span><h2 id="dT" style="font-size:28px"></h2><div id="dPr" style="font-size:26px;font-weight:800"></div><p id="dD" style="color:var(--soft);margin:0"></p><ul id="dF"></ul><div class="acts"><a class="btn" id="dWa" href="#" target="_blank" rel="noopener">Agendar visita por WhatsApp</a><a class="btn d" href="#credito" id="dCr">Simular crédito</a></div></div></article></dialog>
+<footer><div class="wrap"><span>© <span id="y"></span> Habita Inmobiliaria · Matrícula de arrendador 000-00 · Plantilla de muestra</span><span>Política de datos · Términos</span></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const COP=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const M=n=>n>=1e6?"$"+Math.round(n/1e6).toLocaleString("es-CO")+" M":COP(n);
+const WA="573000000000";
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+$("#y").textContent=new Date().getFullYear();
+function house(s,sky,wall,roof,type){return `<svg viewBox="0 0 400 250" aria-hidden="true"><rect width="400" height="250" fill="${sky}"/><circle cx="${300+s%40}" cy="60" r="28" fill="#ffd27a"/><rect y="200" width="400" height="50" fill="#7cbf8a"/>${type==="Casa"
+ ?`<rect x="110" y="110" width="180" height="100" fill="${wall}"/><path d="M95 115l105-70 105 70z" fill="${roof}"/><rect x="180" y="150" width="40" height="60" fill="#5a3726"/><rect x="128" y="130" width="34" height="30" fill="#cfe7f0"/><rect x="238" y="130" width="34" height="30" fill="#cfe7f0"/>`
+ :`<rect x="130" y="${type==="Apartaestudio"?70:40}" width="140" height="${type==="Apartaestudio"?140:170}" fill="${wall}"/>${[0,1,2,3,4].map(r=>[0,1,2].map(c=>`<rect x="${146+c*42}" y="${(type==="Apartaestudio"?84:54)+r*30}" width="26" height="18" fill="${(r+c+s)%4?"#cfe7f0":"#ffd27a"}"/>`).join("")).join("")}<rect x="182" y="180" width="36" height="30" fill="#5a3726"/>`}</svg>`}
+const Z=["Todas","Norte","Oeste","Sur","Ciudad Jardín","Jamundí"];
+const H=[
+ {id:1,op:"Venta",t:"Apartamento",z:"Norte",b:"La Flora",p:385000000,r:3,ba:2,m:86,park:1,x:58,y:22,c:["#cde8f5","#f2f2ee","#0f3b57"],d:"Piso 7 con balcón, vista a los cerros y conjunto con piscina."},
+ {id:2,op:"Venta",t:"Casa",z:"Ciudad Jardín",b:"Ciudad Jardín",p:1150000000,r:4,ba:4,m:280,park:2,x:44,y:80,c:["#fde6c8","#fbf6ee","#c4532c"],d:"Casa en conjunto cerrado con jardín, estudio y zona BBQ."},
+ {id:3,op:"Venta",t:"Apartamento",z:"Sur",b:"Valle del Lili",p:298000000,r:3,ba:2,m:72,park:1,x:62,y:72,c:["#d9ecff","#eef1f4","#0f3b57"],d:"Remodelado, cerca de universidades y centros comerciales."},
+ {id:4,op:"Venta",t:"Apartaestudio",z:"Oeste",b:"San Antonio",p:210000000,r:1,ba:1,m:42,park:0,x:30,y:40,c:["#ffe0d6","#f5efe8","#c4532c"],d:"Ideal para renta corta en el barrio más tradicional de la ciudad."},
+ {id:5,op:"Arriendo",t:"Apartamento",z:"Oeste",b:"Santa Teresita",p:3200000,r:2,ba:2,m:78,park:1,x:24,y:30,c:["#d6f0e6","#f2f2ee","#0f3b57"],d:"Amoblado, con estudio y vista al río. Disponible inmediato."},
+ {id:6,op:"Arriendo",t:"Casa",z:"Jamundí",b:"Alfaguara",p:4100000,r:4,ba:3,m:190,park:2,x:40,y:92,c:["#fdeccc","#fbf6ee","#c4532c"],d:"Casa campestre en condominio con zonas verdes y piscina."},
+ {id:7,op:"Arriendo",t:"Apartaestudio",z:"Norte",b:"Granada",p:1650000,r:1,ba:1,m:38,park:0,x:50,y:30,c:["#e6e2ff","#f2f2ee","#0f3b57"],d:"Cerca de restaurantes y oficinas. Administración incluida."},
+ {id:8,op:"Venta",t:"Apartamento",z:"Sur",b:"El Ingenio",p:445000000,r:3,ba:3,m:105,park:2,x:70,y:60,c:["#d9ecff","#f5efe8","#0f3b57"],d:"Esquinero, muy iluminado, con dos parqueaderos."}];
+let op="Venta",favs=new Set(store.get("habita-favs")||[]),hl=null;
+$("#fz").innerHTML=Z.map(z=>`<option value="${z==="Todas"?"":z}">${z}</option>`).join("");
+const PR={Venta:[0,250e6,400e6,600e6,1.2e9],Arriendo:[0,2e6,3e6,4.5e6]};
+const fillP=()=>{$("#fp").innerHTML=PR[op].map(v=>`<option value="${v}">${v?"Hasta "+M(v):"Sin límite"}</option>`).join("")};fillP();
+$(".seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;op=b.dataset.op;[...$(".seg").children].forEach(x=>x.setAttribute("aria-pressed",x===b));fillP();list()};
+$("#sf").onsubmit=e=>{e.preventDefault();list();$("#resultados").scrollIntoView({behavior:"smooth"})};
+["fz","ft","fr","fp"].forEach(id=>$("#"+id).onchange=list);
+const cur=()=>{const z=$("#fz").value,t=$("#ft").value,r=+$("#fr").value,p=+$("#fp").value;return H.filter(h=>h.op===op&&(!z||h.z===z)&&(!t||h.t===t)&&h.r>=r&&(!p||h.p<=p))};
+function list(){const l=cur();$("#rt").textContent="Inmuebles en "+(op==="Venta"?"venta":"arriendo");$("#rc").textContent=l.length+" resultados";
+ $("#list").innerHTML=l.map(h=>`<article class="home" data-h="${h.id}"><div style="position:relative"><button class="ph" data-open="${h.id}" aria-label="Ver ${h.t} en ${esc(h.b)}">${house(h.id*13,...h.c,h.t)}</button><span class="tg">${h.t}</span><button class="fv" data-fav="${h.id}" aria-pressed="${favs.has(h.id)}" aria-label="Guardar en favoritos">${favs.has(h.id)?"♥":"♡"}</button></div>
+ <div class="in"><span class="pr">${M(h.p)}${h.op==="Arriendo"?"<small> /mes</small>":""}</span><span class="lo">${esc(h.b)} · ${h.z}</span><div class="ft"><span>${h.r} hab.</span><span>${h.ba} baños</span><span>${h.m} m²</span><span>${h.park?h.park+" parq.":"Sin parq."}</span></div></div></article>`).join("")||`<div class="none"><b>No hay inmuebles con esos filtros.</b><br>Prueba subir el precio o cambiar la zona.</div>`;
+ map(l)}
+function map(l){let s=`<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice"><rect width="100" height="125" fill="var(--sand)"/><path d="M0 50 Q30 44 52 60 T100 70" stroke="#9cc9e0" stroke-width="4" fill="none"/><path d="M20 0L34 125M0 30H100M64 0L58 125M0 96H100" stroke="var(--line)" stroke-width="1.6" fill="none"/><path d="M0 0h18v40H0z" fill="#b7d9a8" opacity=".6"/><text x="4" y="120" font-size="4" fill="var(--soft)" font-family="Plus Jakarta Sans">Mapa ilustrativo</text>`;
+ s+=l.map(h=>{const w=M(h.p).length>8?27:23,lab=M(h.p);return `<g class="pin ${hl===h.id?"on":""}" data-pin="${h.id}" transform="translate(${h.x-w/2} ${h.y*1.2-5})" tabindex="0" role="button" aria-label="${h.t} en ${esc(h.b)}, ${M(h.p)}"><rect width="${w}" height="9" rx="4.5" style="stroke-width:.5"/><text x="${w/2}" y="6.4" text-anchor="middle" style="font-size:4.4px">${lab}</text></g>`}).join("");
+ $("#map").innerHTML=s+"</svg>"}
+const setHl=id=>{hl=id;document.querySelectorAll(".home").forEach(x=>x.classList.toggle("hl",+x.dataset.h===id));document.querySelectorAll(".pin").forEach(x=>x.classList.toggle("on",+x.dataset.pin===id))};
+$("#list").addEventListener("mouseover",e=>{const h=e.target.closest(".home");if(h)setHl(+h.dataset.h)});
+$("#map").addEventListener("click",e=>{const p=e.target.closest(".pin");if(p){setHl(+p.dataset.pin);document.querySelector(`.home[data-h="${p.dataset.pin}"]`)?.scrollIntoView({behavior:"smooth",block:"center"})}});
+$("#map").addEventListener("keydown",e=>{if(e.key==="Enter"){const p=e.target.closest(".pin");if(p)p.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+const favC=()=>{$("#favC").textContent="♥ "+favs.size};favC();
+const dlg=$("#dlg");
+document.addEventListener("click",e=>{
+ const f=e.target.closest("[data-fav]");if(f){const id=+f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set("habita-favs",[...favs]);favC();list()}
+ const o=e.target.closest("[data-open]");if(o){const h=H.find(x=>x.id===+o.dataset.open);
+  $("#dP").innerHTML=house(h.id*13,...h.c,h.t).replace('viewBox="0 0 400 250"','viewBox="0 20 400 200"');$("#dS").textContent=h.t+" en "+h.op.toLowerCase()+" · "+h.z;$("#dT").textContent=h.b;
+  $("#dPr").textContent=M(h.p)+(h.op==="Arriendo"?" /mes":"");$("#dD").textContent=h.d;
+  $("#dF").innerHTML=[h.r+" habitaciones",h.ba+" baños",h.m+" m²",h.park?h.park+" parqueaderos":"Sin parqueadero","Código "+(1000+h.id)].map(x=>`<li>${x}</li>`).join("");
+  $("#dWa").href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hola Habita, quiero visitar el inmueble código ${1000+h.id} (${h.t} en ${h.b}, ${M(h.p)}). ¿Qué horarios tienen?`)}`;
+  $("#dCr").hidden=h.op!=="Venta";if(h.op==="Venta"){$("#cv").value=h.p;calc()}dlg.showModal()}
+});
+$("#dX").onclick=()=>dlg.close();$("#dCr").onclick=()=>dlg.close();
+function calc(){const v=+$("#cv").value,ci=+$("#ci").value/100,y=+$("#cy").value,ea=+$("#cr").value/100;const P=v*(1-ci),i=Math.pow(1+ea,1/12)-1,n=y*12,q=P*i/(1-Math.pow(1+i,-n));
+ $("#cvo").textContent=M(v);$("#cio").textContent=$("#ci").value+" % · "+M(v*ci);$("#cyo").textContent=y+" años";$("#cro").textContent=$("#cr").value.replace(".",",")+" % E.A.";
+ $("#cq").textContent=COP(Math.round(q));$("#cd").textContent=`Préstamo de ${M(P)} a ${n} cuotas. Ingresos sugeridos: ${M(q/.3)} al mes.`}
+["cv","ci","cy","cr"].forEach(id=>$("#"+id).oninput=calc);calc();
+$("#pubWa").href=`https://wa.me/${WA}?text=${encodeURIComponent("Hola Habita, quiero publicar mi inmueble.")}`;
+list();
+}
+</script>
+</body>
+</html>

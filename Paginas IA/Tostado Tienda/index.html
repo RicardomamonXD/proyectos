@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tostado · Café de origen a domicilio</title>
+<meta name="description" content="Plantilla de tienda online: catálogo con filtros, vista rápida con variantes, carrito lateral, envío gratis por monto y pedido por WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b2418'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2300b3a4'%3ET%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#3b2418">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tostado · Café de origen a domicilio">
+<meta property="og:description" content="Plantilla de tienda online: catálogo con filtros, vista rápida con variantes, carrito lateral, envío gratis por monto y pedido por WhatsApp.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140d09);--ink:light-dark(#24160f,#f5ece6);--soft:light-dark(#6b5a50,#bfaea3);--brown:#3b2418;--card:light-dark(#f6f1ec,#21160f);--turq:#00b3a4;--turqt:light-dark(#007f74,#3fe0d1);--line:light-dark(#e8ded6,#3a2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Rubik",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0 0 .4em;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px)}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--brown);color:#fff;font-weight:700;border:0;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.t{background:var(--turq);color:#00211e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.promo{background:var(--turq);color:#00211e;text-align:center;font-weight:600;font-size:14px;padding:8px 12px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:70px}
+.logo{font-weight:800;font-size:24px;text-decoration:none;letter-spacing:-.04em;flex:none}
+.top input{flex:1;max-width:420px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);padding:0 16px;background:var(--card);font:inherit;color:inherit}
+.cartBtn{margin-left:auto;position:relative;min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:inherit;display:flex;align-items:center;gap:8px;padding:0 16px;font:600 15px "Rubik";cursor:pointer}
+.cartBtn b{background:var(--turq);color:#00211e;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+@media(max-width:640px){.top input{display:none}.cartBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.hero{background:var(--brown);color:#f5ece6}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center;min-height:460px}
+.hero h1{font-size:clamp(40px,5.6vw,68px);letter-spacing:-.04em}
+.hero p{font-size:19px;color:#d9c7ba;max-width:44ch}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero .btn{background:#f5ece6;color:#3b2418}
+.hero svg{width:100%;max-width:520px;height:auto;margin-left:auto;display:block}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;padding:40px 20px}.hero svg{max-width:360px;margin:0 auto}}
+.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:26px 20px;border-bottom:1px solid var(--line)}
+.perks div{display:flex;gap:12px;align-items:center;font-size:15px}.perks svg{width:28px;height:28px;color:var(--turqt);flex:none}
+@media(max-width:860px){.perks{grid-template-columns:1fr 1fr}}
+</style>
+<aside class="promo" aria-label="Promoción">Envío gratis en compras desde $120.000 · Tostamos cada semana</aside>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#">tostado.</a>
+  <input id="q" type="search" placeholder="Buscar café, métodos, accesorios…" aria-label="Buscar productos">
+  <button class="cartBtn" id="openCart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Carrito</span><b id="cc">0</b></button>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div><h1>Café recién tostado, en tu puerta en 48 horas.</h1><p>Compramos directo a fincas del Huila, Nariño y Cauca. Tú eliges la molienda; nosotros lo enviamos fresco.</p>
+  <div class="ctas"><a class="btn" href="#tienda">Ver la tienda</a><a class="btn t" href="#tienda" id="heroSub">Suscripción −15 %</a></div></div>
+  <svg viewBox="0 0 400 320" aria-hidden="true"><circle cx="210" cy="170" r="140" fill="#5a3726"/><rect x="120" y="70" width="140" height="210" rx="18" fill="#00b3a4"/><rect x="120" y="70" width="140" height="40" rx="18" fill="#008f83"/><rect x="146" y="140" width="88" height="70" rx="8" fill="#f5ece6"/><text x="190" y="172" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="16" fill="#3b2418">HUILA</text><text x="190" y="194" text-anchor="middle" font-family="Rubik" font-size="11" fill="#3b2418">340 g · medio</text><path d="M290 210h70v40a35 35 0 0 1-35 35 35 35 0 0 1-35-35z" fill="#f5ece6"/><path d="M360 220h10a14 14 0 0 1 0 28h-10" stroke="#f5ece6" stroke-width="8" fill="none"/><path d="M308 196q8-12 0-24M326 196q8-12 0-24M344 196q8-12 0-24" stroke="#d9c7ba" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#24160f"><ellipse cx="70" cy="250" rx="16" ry="11" transform="rotate(-30 70 250)"/><ellipse cx="96" cy="276" rx="16" ry="11" transform="rotate(20 96 276)"/><ellipse cx="54" cy="286" rx="16" ry="11" transform="rotate(60 54 286)"/></g></svg>
+</div></section>
+<div class="wrap perks">
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Envío a todo el país</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>Tostado la misma semana</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>Pago seguro o contra entrega</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 3-6M4 4v4h4"/></svg>Cambios sin costo</div>
+</div>
+
+<style>
+.shop{padding:60px 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 26px}
+.bar button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:inherit;font:500 15px "Rubik";cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar select{margin-left:auto;min-height:42px;border-radius:999px;border:1.5px solid var(--line);padding:0 14px;background:var(--bg);color:inherit;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.prod{display:flex;flex-direction:column;gap:6px}
+.pic{position:relative;aspect-ratio:1;border-radius:18px;background:var(--card);overflow:hidden;border:0;padding:0;cursor:pointer;display:block;width:100%}
+.pic svg{width:100%;height:100%;display:block;transition:transform .3s}
+.pic:hover svg{transform:scale(1.05)}
+.badge{position:absolute;top:12px;left:12px;background:var(--turq);color:#00211e;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px}
+.fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.fav[aria-pressed=true]{color:#e0245e}
+.prod h3{font-size:17px;margin:6px 0 0;font-weight:700}
+.prod .note{color:var(--soft);font-size:14px}
+.prod .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.prod .pr{font-weight:800;font-size:18px}.prod .pr s{color:var(--soft);font-weight:400;font-size:14px;margin-left:6px}
+.add{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--brown);color:#fff;font:700 14px "Rubik";cursor:pointer}
+:root[data-theme=dark] .add{background:var(--turq);color:#00211e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .add{background:var(--turq);color:#00211e}}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr;gap:14px}.bar select{margin-left:0}}
+</style>
+<section class="shop" id="tienda"><div class="wrap">
+  <h2>Tienda</h2>
+  <div class="bar" id="bar" role="group" aria-label="Categorías"></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p style="font-size:13px;color:var(--soft);margin-top:24px">Productos y precios de muestra.</p>
+</div></section>
+
+<style>
+.drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);background:var(--bg);z-index:40;display:flex;flex-direction:column;box-shadow:-20px 0 60px #0004;transform:translateX(100%);transition:transform .3s}
+.drawer.open{transform:none}.drawer:not(.open){visibility:hidden;transition:transform .3s,visibility 0s .3s}
+.shade{position:fixed;inset:0;background:#0007;z-index:39}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:24px;margin:0}
+.x{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;color:inherit;cursor:pointer;font-size:18px}
+.ship{padding:14px 20px;font-size:14px;border-bottom:1px solid var(--line)}
+.ship .track{height:8px;background:var(--card);border-radius:4px;margin-top:8px}.ship .track i{display:block;height:100%;background:var(--turq);border-radius:4px;transition:width .3s}
+.items{flex:1;overflow:auto;padding:0 20px}
+.it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.it .th{width:64px;height:64px;border-radius:12px;background:var(--card);overflow:hidden}.it .th svg{width:100%;height:100%}
+.it small{color:var(--soft);display:block}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;margin-top:6px}
+.qty button{width:34px;height:34px;border:0;background:none;color:inherit;cursor:pointer;font-weight:700}
+.qty span{min-width:22px;text-align:center}
+.sum{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:8px}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-size:22px;font-weight:800}
+.sum select,.sum input{min-height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;background:var(--bg);color:inherit;font:inherit;width:100%}
+.empty{text-align:center;color:var(--soft);padding:40px 0}
+dialog{border:0;border-radius:22px;padding:0;width:min(820px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.qv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.qv .art{background:var(--card)}.qv .art svg{width:100%;height:100%;display:block}
+.qv .info{padding:28px;display:grid;gap:12px;align-content:start;position:relative}
+.qv .x{position:absolute;top:14px;right:14px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{min-height:42px;padding:0 14px;display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:14px}
+.opts input{position:absolute;opacity:0;width:1px;height:1px}
+.opts label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.opts label:has(input:focus-visible){outline:3px solid var(--turq)}
+@media(max-width:700px){.qv{grid-template-columns:1fr}.qv .art{aspect-ratio:16/10}}
+footer{background:var(--brown);color:#d9c7ba;padding:40px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</main>
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Carrito" aria-hidden="true" inert>
+  <header><h2>Tu carrito</h2><button class="x" id="closeCart" aria-label="Cerrar carrito">✕</button></header>
+  <div class="ship" id="ship"></div>
+  <div class="items" id="items"></div>
+  <div class="sum">
+    <label for="city" style="font-size:14px;font-weight:600">Ciudad de envío</label>
+    <select id="city"></select>
+    <div><span>Subtotal</span><span id="sub"></span></div>
+    <div><span>Envío</span><span id="shipC"></span></div>
+    <div class="tot"><span>Total</span><span id="tot"></span></div>
+    <a class="btn t" id="checkout" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    <small style="color:var(--soft);font-size:13px">Te confirmamos disponibilidad y te enviamos el link de pago o la opción contra entrega.</small>
+  </div>
+</aside>
+<dialog id="qv" aria-labelledby="qvT"><div class="qv"><div class="art" id="qvA"></div><div class="info">
+  <button class="x" id="qvX" aria-label="Cerrar">✕</button>
+  <h2 id="qvT" style="font-size:28px;margin-right:50px"></h2><p id="qvD" style="color:var(--soft);margin:0"></p>
+  <div style="font-size:26px;font-weight:800" id="qvP"></div>
+  <fieldset style="border:0;padding:0;margin:0" id="qvGF"><legend style="font-weight:700;margin-bottom:8px">Molienda</legend><div class="opts" id="qvG"></div></fieldset>
+  <div class="qty" style="align-self:start"><button type="button" id="qm" aria-label="Menos">−</button><span id="qn">1</span><button type="button" id="qp" aria-label="Más">+</button></div>
+  <button class="btn" id="qvAdd">Agregar al carrito</button>
+</div></div></dialog>
+<footer><div class="wrap"><span>© <span id="y"></span> Tostado · Plantilla de tienda de muestra</span><span>Envíos · Cambios · Política de datos</span></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const COP=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const WA="573000000000",FREE=120000;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+$("#y").textContent=new Date().getFullYear();
+const bag=(c1,c2,t)=>`<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy="262" rx="90" ry="12" fill="#00000018"/><path d="M90 60h120l14 200H76z" fill="${c1}"/><path d="M90 60h120l-4 30H94z" fill="#0002"/><rect x="104" y="130" width="92" height="74" rx="8" fill="#f5ece6"/><text x="150" y="164" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="15" fill="#3b2418">${t}</text><text x="150" y="186" text-anchor="middle" font-family="Rubik" font-size="11" fill="#3b2418">340 g</text><circle cx="${c2==="0"?0:228}" cy="84" r="${c2==="0"?0:18}" fill="${c2}"/></svg>`;
+const obj={mug:c=>`<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="140" cy="250" rx="80" ry="12" fill="#00000018"/><path d="M80 110h120v90a50 50 0 0 1-50 50h-20a50 50 0 0 1-50-50z" fill="${c}"/><path d="M200 130h16a26 26 0 0 1 0 52h-16" stroke="${c}" stroke-width="14" fill="none"/><ellipse cx="140" cy="110" rx="60" ry="10" fill="#3b2418"/></svg>`,
+press:c=>`<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy="262" rx="70" ry="10" fill="#00000018"/><rect x="100" y="90" width="100" height="170" rx="12" fill="#cfe7f0" opacity=".8"/><rect x="100" y="170" width="100" height="90" rx="12" fill="#3b2418"/><rect x="92" y="80" width="116" height="16" rx="6" fill="${c}"/><rect x="146" y="40" width="8" height="44" fill="${c}"/><circle cx="150" cy="38" r="10" fill="${c}"/><path d="M200 120h18v100h-18" stroke="${c}" stroke-width="10" fill="none"/></svg>`,
+grinder:c=>`<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy="262" rx="70" ry="10" fill="#00000018"/><rect x="110" y="120" width="80" height="140" rx="10" fill="${c}"/><path d="M110 120l20-50h40l20 50z" fill="#3b2418"/><path d="M150 70V40h50" stroke="#3b2418" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="206" cy="40" r="12" fill="#00b3a4"/></svg>`};
+const P=[
+ {id:1,n:"Huila Castillo",c:"Café",d:"Notas a panela, naranja y cacao. Tueste medio.",p:42000,art:bag("#00b3a4","#ffd84d","HUILA"),g:1,tag:"Más vendido",r:5},
+ {id:2,n:"Nariño Caturra",c:"Café",d:"Floral y cítrico, acidez brillante. Tueste claro.",p:48000,art:bag("#e8590c","0","NARIÑO"),g:1,r:4},
+ {id:3,n:"Cauca Descafeinado",c:"Café",d:"Proceso natural de agua, dulce y suave.",p:46000,old:52000,art:bag("#5a3726","#00b3a4","CAUCA"),g:1,tag:"−12 %",r:3},
+ {id:4,n:"Caja degustación ×3",c:"Café",d:"Tres orígenes de 125 g para descubrir tu favorito.",p:65000,art:bag("#24160f","#e8590c","TRÍO"),g:1,tag:"Ideal para regalo",r:5},
+ {id:5,n:"Prensa francesa 600 ml",c:"Métodos",d:"Vidrio borosilicato y filtro de acero.",p:89000,art:obj.press("#24160f"),r:4},
+ {id:6,n:"Molino manual",c:"Métodos",d:"Muelas cerámicas con 15 niveles de molienda.",p:120000,art:obj.grinder("#e8590c"),r:4},
+ {id:7,n:"Taza esmaltada",c:"Accesorios",d:"350 ml, hecha a mano en Ráquira.",p:32000,art:obj.mug("#00b3a4"),r:5},
+ {id:8,n:"Taza de cerámica",c:"Accesorios",d:"280 ml, apta para lavaplatos.",p:28000,art:obj.mug("#e8590c"),r:4}];
+const CATS=["Todo","Café","Métodos","Accesorios"];let cat="Todo",q="",sort="pop";
+let cart=store.get("tostado-cart")||[],favs=new Set(store.get("tostado-favs")||[]);
+$("#bar").innerHTML=CATS.map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join("")+`<label for="sort" hidden>Ordenar</label><select id="sort" aria-label="Ordenar"><option value="pop">Más populares</option><option value="lo">Menor precio</option><option value="hi">Mayor precio</option></select>`;
+$("#bar").onclick=e=>{if(e.target.tagName!=="BUTTON")return;cat=e.target.textContent;[...$("#bar").querySelectorAll("button")].forEach(b=>b.setAttribute("aria-pressed",b===e.target));grid()};
+$("#sort").onchange=e=>{sort=e.target.value;grid()};
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();grid();$("#tienda").scrollIntoView({block:"start"})};
+function grid(){let l=P.filter(p=>(cat==="Todo"||p.c===cat)&&(p.n+p.d).toLowerCase().includes(q));
+ l.sort((a,b)=>sort==="lo"?a.p-b.p:sort==="hi"?b.p-a.p:b.r-a.r);
+ $("#grid").innerHTML=l.map(p=>`<article class="prod"><div style="position:relative"><button class="pic" data-qv="${p.id}"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ver ${esc(p.n)}</span>${p.art}</button>${p.tag?`<span class="badge">${p.tag}</span>`:""}
+ <button class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Guardar ${esc(p.n)} en favoritos"><svg width="20" height="20" viewBox="0 0 24 24" fill="${favs.has(p.id)?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></button></div>
+ <h3>${esc(p.n)}</h3><span class="note">${esc(p.d)}</span><div class="row"><span class="pr">${COP(p.p)}${p.old?`<s>${COP(p.old)}</s>`:""}</span><button class="add" data-add="${p.id}">Agregar</button></div></article>`).join("")||`<p class="empty">No encontramos “${esc(q)}”.</p>`}
+const CITY={"Bogotá":9000,"Medellín":9000,"Cali":9000,"Barranquilla":11000,"Otra ciudad":14000};
+$("#city").innerHTML=Object.keys(CITY).map(c=>`<option>${c}</option>`).join("");$("#city").onchange=draw;
+const add=(id,g="Grano entero",n=1)=>{const k=id+"|"+g,ex=cart.find(x=>x.k===k);ex?ex.n+=n:cart.push({k,id,g,n});save();openC()};
+const save=()=>{store.set("tostado-cart",cart);draw()};
+function draw(){const sub=cart.reduce((a,x)=>a+P.find(p=>p.id===x.id).p*x.n,0),cnt=cart.reduce((a,x)=>a+x.n,0);
+ const ship=!cart.length||sub>=FREE?0:CITY[$("#city").value];
+ $("#cc").textContent=cnt;$("#sub").textContent=COP(sub);$("#shipC").textContent=ship?COP(ship):"Gratis";$("#tot").textContent=COP(sub+ship);
+ $("#ship").innerHTML=sub>=FREE?"<b>¡Tienes envío gratis!</b>":`Te faltan <b>${COP(FREE-sub)}</b> para el envío gratis<div class="track"><i style="width:${sub/FREE*100}%"></i></div>`;
+ $("#items").innerHTML=cart.length?cart.map((x,i)=>{const p=P.find(p=>p.id===x.id);return `<div class="it"><div class="th">${p.art}</div><div><b>${esc(p.n)}</b><small>${p.g?esc(x.g):"Unidad"}</small><div class="qty"><button data-d="${i}" data-v="-1" aria-label="Quitar uno">−</button><span>${x.n}</span><button data-d="${i}" data-v="1" aria-label="Agregar uno">+</button></div></div><b>${COP(p.p*x.n)}</b></div>`}).join(""):`<p class="empty">Tu carrito está vacío.</p>`;
+ const msg="Hola Tostado, quiero hacer este pedido:\n"+cart.map(x=>{const p=P.find(p=>p.id===x.id);return `• ${x.n} × ${p.n}${p.g?" ("+x.g+")":""} — ${COP(p.p*x.n)}`}).join("\n")+`\nEnvío a ${$("#city").value}: ${ship?COP(ship):"gratis"}\nTotal: ${COP(sub+ship)}`;
+ $("#checkout").href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;$("#checkout").toggleAttribute("aria-disabled",!cart.length);$("#checkout").style.opacity=cart.length?1:.5}
+const dr=$("#drawer");
+function openC(){dr.classList.add("open");dr.removeAttribute("inert");dr.setAttribute("aria-hidden","false");$("#shade").hidden=false;$("#closeCart").focus()}
+function closeC(){dr.classList.remove("open");dr.setAttribute("inert","");dr.setAttribute("aria-hidden","true");$("#shade").hidden=true;$("#openCart").focus()}
+$("#openCart").onclick=openC;$("#closeCart").onclick=closeC;$("#shade").onclick=closeC;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dr.classList.contains("open"))closeC()});
+$("#checkout").onclick=e=>{if(!cart.length)e.preventDefault()};
+$("#items").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;const x=cart[+b.dataset.d];x.n+= +b.dataset.v;if(x.n<1)cart.splice(+b.dataset.d,1);save()};
+let cur,qn=1;
+document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-add]");if(a){add(+a.dataset.add)}
+ const f=e.target.closest("[data-fav]");if(f){const id=+f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set("tostado-favs",[...favs]);grid()}
+ const v=e.target.closest("[data-qv]");if(v){cur=P.find(p=>p.id===+v.dataset.qv);qn=1;$("#qn").textContent=1;
+  $("#qvA").innerHTML=cur.art;$("#qvT").textContent=cur.n;$("#qvD").textContent=cur.d;$("#qvP").textContent=COP(cur.p);$("#qvGF").hidden=!cur.g;
+  $("#qvG").innerHTML=["Grano entero","Prensa francesa","Filtro","Espresso"].map((g,i)=>`<label><input type="radio" name="g" value="${g}" ${i?"":"checked"}>${g}</label>`).join("");$("#qv").showModal()}
+});
+$("#qm").onclick=()=>{qn=Math.max(1,qn-1);$("#qn").textContent=qn};$("#qp").onclick=()=>{qn++;$("#qn").textContent=qn};
+$("#qvX").onclick=()=>$("#qv").close();
+$("#qvAdd").onclick=()=>{const g=document.querySelector("[name=g]:checked")?.value||"Grano entero";$("#qv").close();add(cur.id,g,qn)};
+grid();draw();
+}
+</script>
+</body>
+</html>
