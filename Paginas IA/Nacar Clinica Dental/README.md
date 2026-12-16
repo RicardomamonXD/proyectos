@@ -19,8 +19,6 @@ Landing page de alta conversión para consultorios y clínicas dentales en Colom
 | SEO local | Datos estructurados `Dentist` y `FAQPage`, metadatos sociales, sitemap y robots. |
 | Móvil primero | Barra inferior fija con "Llamar" y "Valoración"; botón flotante de WhatsApp en escritorio. |
 
-Medido con Lighthouse: rendimiento 99, accesibilidad 100, buenas prácticas 100 y SEO 100. Con axe-core (WCAG): 0 problemas en escritorio y en móvil.
-
 ## Personalizar en 15 minutos
 
 1. **`assets/config.js`**: nombre, ciudad, dirección, teléfono, WhatsApp (solo números, con 57), correo, código REPS, horarios, tasa de financiación, tasa del dólar, tratamientos con precios, equipo y preguntas frecuentes. Todo el sitio se actualiza desde aquí.
@@ -61,3 +59,13 @@ site.webmanifest, robots.txt, sitemap.xml, netlify.toml, .htaccess
 - Páginas por tratamiento (`/diseno-de-sonrisa-cali`) para posicionar búsquedas locales.
 
 Los precios, el equipo, el código REPS y las reseñas que trae la plantilla son de muestra.
+
+## Pruebas (16 de diciembre de 2026)
+
+| Prueba | Herramienta | Resultado |
+|---|---|---|
+| Rendimiento, accesibilidad, buenas prácticas, SEO | Lighthouse (móvil) | 99 · 100 · 100 · 100 |
+| Accesibilidad WCAG 2.1 AA | axe-core, en computador (1366 px) y celular (390 px) | 0 problemas |
+| Funcionamiento | Playwright: simular cuotas desde una tarjeta, validación del asistente de valoración | Pasa en computador y celular |
+| Datos extremos | Textos de 230 caracteres sin espacios, HTML inyectado y 40 clics seguidos | Sin desborde, sin HTML ejecutado, sin errores |
+| Desborde horizontal y consola | Playwright | 0 px y 0 errores |
