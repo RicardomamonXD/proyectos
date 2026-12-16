@@ -39,6 +39,11 @@ def crear_app(config: Config | None = None) -> FastAPI:
     for modulo in (cuentas, menu, pedidos, cocina, caja, conectar):
         app.include_router(modulo.rutas)
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def _favicon() -> Response:
+        # Los navegadores lo piden solos; sin esto queda un error 404 en cada pantalla.
+        return ir_a("/static/icono.svg")
+
     @app.exception_handler(SinSesion)
     async def _sin_sesion(request: Request, exc: SinSesion) -> Response:
         return ir_a("/entrar")

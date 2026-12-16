@@ -71,11 +71,16 @@ def test_stock_no_se_vende_dos_veces(con_admin: TestClient, ruta_db: Path) -> No
     usuario = id_de(ruta_db, "SELECT id FROM usuario")
     with db.sesion_db(ruta_db) as con:
         caja.abrir_caja(con, negocio, usuario, 0)
+        with con:
+            con.execute("UPDATE producto SET stock = 6 WHERE id = ?", (ids["gaseosa"],))
         lista = []
-        for _ in range(3):  # tres pedidos de 2 gaseosas: solo uno puede cobrarse
+        for _ in range(3):  # tres pedidos de 2 gaseosas con stock 6...
             p = pedidos.crear_sin_mesa(con, negocio, "llevar", usuario)
             pedidos.agregar(con, negocio, p, ids["gaseosa"], 2)
             lista.append(p)
+        # ...y después el conteo físico baja el stock a 3: solo uno puede cobrarse.
+        with con:
+            con.execute("UPDATE producto SET stock = 3 WHERE id = ?", (ids["gaseosa"],))
 
     def cobrar(i: int) -> int:
         with db.sesion_db(ruta_db) as con:

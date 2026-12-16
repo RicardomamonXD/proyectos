@@ -28,3 +28,8 @@ def test_token_vencido(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     token = seguridad.crear_token("abc", b"s", 1)
     monkeypatch.setattr(time, "time", lambda: 10**12)
     assert seguridad.leer_token(token, b"s") is None
+
+
+def test_favicon_no_da_404(cliente) -> None:  # type: ignore[no-untyped-def]
+    r = cliente.get("/favicon.ico", follow_redirects=False)
+    assert r.status_code in (302, 303, 307) and r.headers["location"] == "/static/icono.svg"

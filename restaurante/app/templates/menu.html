@@ -7,8 +7,9 @@
     {% for cat, productos in grupos %}
     <h2 class="{{ 'separado' if not loop.first }}">{{ cat.nombre }}</h2>
     {% if productos %}
-    <div class="desliza"><table class="tabla">
-      <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th></th></tr></thead>
+    <div class="desliza"><table class="tabla tabla-menu">
+      <colgroup><col><col class="col-precio"><col class="col-stock"><col class="col-estado"><col class="col-accion"></colgroup>
+      <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th><span class="oculto">Acciones</span></th></tr></thead>
       <tbody>
       {% for p in productos %}
       <tr class="{{ '' if p.activo else 'apagado' }}">

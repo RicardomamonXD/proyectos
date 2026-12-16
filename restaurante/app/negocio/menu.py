@@ -147,7 +147,10 @@ def productos_por_categoria(
     filtro = "AND p.activo = 1" if solo_activos else ""
     productos = con.execute(
         "SELECT p.*, (SELECT precio_nuevo FROM cambio_precio_pendiente c "
-        "WHERE c.producto_id = p.id AND c.aplicado IS NULL) AS precio_pendiente "
+        "WHERE c.producto_id = p.id AND c.aplicado IS NULL) AS precio_pendiente, "
+        "p.stock - (SELECT COALESCE(SUM(l.cantidad), 0) FROM pedido_linea l "
+        "JOIN pedido pe ON pe.id = l.pedido_id "
+        "WHERE l.producto_id = p.id AND pe.estado = 'abierto') AS disponible "
         f"FROM producto p WHERE p.negocio_id = ? {filtro} ORDER BY p.nombre",
         (negocio_id,),
     ).fetchall()

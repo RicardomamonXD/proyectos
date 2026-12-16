@@ -22,8 +22,13 @@ COOKIE = "sesion"
 
 
 def pesos(valor: int | None) -> str:
-    """Formatea un valor en pesos sin decimales: 12500 -> '$ 12.500'."""
-    return "$ " + f"{valor or 0:,}".replace(",", ".")
+    """Formatea pesos sin decimales: 12500 -> '$ 12.500', -1000 -> '-$ 1.000'.
+
+    El espacio es no separable para que el valor nunca se parta en dos renglones.
+    """
+    valor = valor or 0
+    signo = "-" if valor < 0 else ""
+    return f"{signo}$\u00a0" + f"{abs(valor):,}".replace(",", ".")
 
 
 # Colombia no cambia de horario en el año; se puede ajustar con RESTAURANTE_UTC_OFFSET.

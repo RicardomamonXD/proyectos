@@ -14,7 +14,15 @@ Plan técnico completo: https://claude.ai/artifact/R8qN1psegEWg5z6uEpRvUJ
    `http://192.168.X.X:8000` para los celulares. **No cierres esa ventana** mientras haya servicio.
 4. La primera vez te pide el nombre del restaurante y crea la cuenta del administrador.
 
-Para correr las pruebas: doble clic en `probar.bat`.
+Para correr las pruebas: doble clic en `probar.bat`. El recorrido en navegador real
+(mesero en celular, cocina en tablet, caja en PC) está en `tests/e2e/` y se explica en su README.
+
+## Para quien trabaje en el código (o para Claude)
+
+- `.claude/skills/restaurante/SKILL.md` (en la raíz del repositorio): cómo arrancar, probar y
+  cambiar esta app sin romper sus reglas.
+- `.claude/skills/autonomous-agent-harness/`: la skill con la que se reconstruyó y auditó la app.
+- `restaurante/.agent/`: memoria de trabajo (pedido, plan, decisiones y bitácora de pruebas).
 
 ## Celulares
 
@@ -50,6 +58,7 @@ Si el celular no carga:
 | 4 | Caja: abrir, cobrar (efectivo, tarjeta, transferencia), stock, cierre e informe (pantalla, PDF por impresión y CSV) | Listo |
 | 5 | Para llevar y domicilios con domiciliario | Listo |
 | 6 | Respaldo automático (al arrancar y al cerrar caja) | Listo |
+| 7 | Reconstrucción con la skill: recorrido en navegador real, auditoría y arreglos | Listo |
 | 6 | Sincronización con la nube y modo servidor en internet | Pendiente |
 | — | Factura electrónica DIAN | Pendiente, cuando el sistema ya esté en uso |
 

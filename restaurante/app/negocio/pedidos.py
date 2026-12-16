@@ -162,6 +162,22 @@ def _linea(con: sqlite3.Connection, negocio_id: str, linea_id: str) -> sqlite3.R
     return linea
 
 
+def reservado(con: sqlite3.Connection, producto_id: str, excluir_linea: str | None = None) -> int:
+    """Unidades de un producto ya pedidas en pedidos abiertos (aún no cobradas ni anuladas).
+
+    El stock solo se descuenta al cobrar, así que lo pedido en otras mesas se aparta aquí
+    para no ofrecer dos veces la misma bebida.
+    """
+    return int(
+        con.execute(
+            "SELECT COALESCE(SUM(l.cantidad), 0) FROM pedido_linea l "
+            "JOIN pedido p ON p.id = l.pedido_id "
+            "WHERE l.producto_id = ? AND p.estado = 'abierto' AND l.id != ?",
+            (producto_id, excluir_linea or ""),
+        ).fetchone()[0]
+    )
+
+
 def agregar(
     con: sqlite3.Connection,
     negocio_id: str,
@@ -183,13 +199,9 @@ def agregar(
         if producto is None:
             raise ErrorNegocio("Ese producto no está disponible.")
         if producto["controla_stock"]:
-            ya = con.execute(
-                "SELECT COALESCE(SUM(cantidad), 0) FROM pedido_linea WHERE pedido_id = ? "
-                "AND producto_id = ?",
-                (pedido_id, producto_id),
-            ).fetchone()[0]
-            if ya + cantidad > producto["stock"]:
-                raise ErrorNegocio(f"Solo quedan {producto['stock']} de {producto['nombre']}.")
+            libres = producto["stock"] - reservado(con, producto_id)
+            if cantidad > libres:
+                raise ErrorNegocio(f"Solo quedan {max(libres, 0)} de {producto['nombre']}.")
         momento = db.ahora()
         igual = con.execute(
             "SELECT id FROM pedido_linea WHERE pedido_id = ? AND producto_id = ? AND nota = ? "
@@ -241,13 +253,9 @@ def cambiar_linea(
                 (linea["producto_id"],),
             ).fetchone()
             if producto and producto["controla_stock"]:
-                otras = con.execute(
-                    "SELECT COALESCE(SUM(cantidad), 0) FROM pedido_linea WHERE pedido_id = ? "
-                    "AND producto_id = ? AND id != ?",
-                    (linea["pedido_id"], linea["producto_id"], linea_id),
-                ).fetchone()[0]
-                if otras + cantidad > producto["stock"]:
-                    raise ErrorNegocio(f"Solo quedan {producto['stock']} de {producto['nombre']}.")
+                libres = producto["stock"] - reservado(con, linea["producto_id"], linea_id)
+                if cantidad > libres:
+                    raise ErrorNegocio(f"Solo quedan {max(libres, 0)} de {producto['nombre']}.")
         if cantidad <= 0:
             con.execute("DELETE FROM pedido_linea WHERE id = ?", (linea_id,))
         else:
