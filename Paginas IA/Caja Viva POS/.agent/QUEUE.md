@@ -10,6 +10,6 @@
 - [x] Ajustes y respaldo
 - [x] PWA offline
 - [x] Pruebas e2e (14/14), axe en 28 pantallas (0), audit.js (95/100/100/100), datos extremos
-- [ ] Revisión independiente (en curso)
-- [ ] Documentación (README)
+- [x] Revisión independiente: 23 hallazgos, graves corregidos con prueba
+- [x] Documentación (README)
 - [ ] Puerta 3
