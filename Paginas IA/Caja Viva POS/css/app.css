@@ -4,7 +4,7 @@
   --night:#0b1020;--deep:#121a30;
   --glass:rgba(255,255,255,.065);--glass-2:rgba(255,255,255,.1);--glass-3:rgba(255,255,255,.16);
   --edge:rgba(255,255,255,.13);--edge-2:rgba(255,255,255,.22);
-  --ink:#eef1fb;--soft:#a9b2ca;--faint:#7d87a3;
+  --ink:#eef1fb;--soft:#a9b2ca;--faint:#929cb8;
   --rose:#ff4d6d;--rose-ink:#1a0710;--ok:#3ddc97;--warn:#ffc857;--info:#6cc8ff;--bad:#ff7a8a;
   --r-lg:22px;--r:14px;--r-sm:10px;
   --blur:saturate(160%) blur(18px);
@@ -62,7 +62,7 @@ p{margin:0}
 .input::placeholder{color:var(--faint)}
 .input:focus{border-color:var(--info);outline:none;box-shadow:0 0 0 3px rgba(108,200,255,.2)}
 select.input option{background:var(--deep)}
-.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);color:var(--soft);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);color:var(--soft);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 .chip i{width:8px;height:8px;border-radius:50%}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--night);border-color:var(--ink)}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--glass-2);color:var(--soft)}
@@ -106,10 +106,11 @@ select.input option{background:var(--deep)}
 .sums .disc button{background:none;border:0;color:var(--info);cursor:pointer;padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .total{padding:6px 18px 4px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .total span{color:var(--soft);font-size:14px}
+.total strong[data-len=l]{font-size:clamp(28px,2.6vw,36px)}.total strong[data-len=xl]{font-size:clamp(22px,2vw,28px)}
 .total strong{font-size:clamp(34px,3.6vw,46px);font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:1.05}
 .pay{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 18px 18px}
 .pay .btn.primary{min-height:58px;font-size:18px;font-stretch:112%;font-weight:800}
-.kbd{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid rgba(26,7,16,.35);opacity:.75}
+.kbd{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid rgba(26,7,16,.45);color:var(--rose-ink)}
 
 /* Barra inferior móvil */
 .tabbar,.sheetbar{display:none}

@@ -28,7 +28,7 @@
     } catch (e) { toast("Este navegador no permite descargar archivos desde aquí."); }
   }
   const stamp = () => new Date().toISOString().slice(0, 10);
-  async function reloadProducts() { S.products = (await CVDB.all("products")).sort((a, b) => a.name.localeCompare(b.name, "es")); A.header(); }
+  async function reloadProducts() { S.products = (await CVDB.all("products")).sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true })); A.header(); }
   const swatch = p => { const c = A.catOf(p.categoryId); return `<span class="sw" style="background:${esc(c.color)}" aria-hidden="true">${esc(A.initials(p.name))}</span>`; };
   const stockState = p => p.trackStock === false ? ["Sin control", ""] : p.stock <= 0 ? ["Agotado", "bad"] : p.stock <= (p.minStock || 0) ? ["Bajo", "warn"] : ["Bien", "ok"];
 
@@ -39,7 +39,7 @@
       <div class="toolbar"><label class="vh" for="pq">Buscar producto</label><input class="input" id="pq" type="search" placeholder="Buscar por nombre o código" value="${esc(PS.q)}">
         <label class="vh" for="pcat">Categoría</label><select class="input" id="pcat"></select>
         <button class="btn" id="pCats" type="button">Categorías</button><button class="btn primary" id="pNew" type="button">Nuevo producto</button></div>
-      <section class="glass panel"><h2>Catálogo <small id="pCount"></small></h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Producto</th><th>Categoría</th><th class="r">Precio</th><th class="r">Margen</th><th class="r">IVA</th><th class="r">Stock</th><th></th></tr></thead><tbody id="pRows"></tbody></table></div></section></div>`;
+      <section class="glass panel"><h2>Catálogo <small id="pCount"></small></h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Producto</th><th>Categoría</th><th class="r">Precio</th><th class="r">Margen</th><th class="r">IVA</th><th class="r">Stock</th><th><span class="vh">Acciones</span></th></tr></thead><tbody id="pRows"></tbody></table></div></section></div>`;
     const fillCats = () => { $("#pcat").innerHTML = `<option value="all">Todas las categorías</option>` + S.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); $("#pcat").value = S.categories.some(c => c.id === PS.cat) ? PS.cat : "all"; };
     const rows = () => {
       const list = CV.search(S.products.filter(p => PS.cat === "all" || p.categoryId === PS.cat), PS.q);
@@ -160,7 +160,7 @@
         <div class="cats" role="group" aria-label="Filtro">${[["all", "Todos"], ["low", "Por reponer"], ["zero", "Agotados"]].map(([k, v]) => `<button type="button" class="chip" data-if="${k}" aria-pressed="${IS.f === k}">${v}</button>`).join("")}</div>
         <span class="grow"></span><button class="btn primary" type="button" id="iIn">Entrada de mercancía</button></div>
       <div class="cols">
-        <section class="glass panel"><h2>Existencias</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Mínimo</th><th>Estado</th><th></th></tr></thead><tbody id="iRows"></tbody></table></div></section>
+        <section class="glass panel"><h2>Existencias</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Mínimo</th><th>Estado</th><th><span class="vh">Acciones</span></th></tr></thead><tbody id="iRows"></tbody></table></div></section>
         <section class="glass panel"><h2>Movimientos recientes</h2><div id="iMoves"></div></section>
       </div></div>`;
     const rows = () => {
@@ -221,7 +221,7 @@
     const shifts = (await CVDB.all("shifts")).sort((a, b) => b.openedAt - a.openedAt);
     const sales = await CVDB.all("sales"), cm = await CVDB.all("cashMoves");
     const closed = shifts.filter(s => s.closedAt).slice(0, 12);
-    const hist = closed.length ? `<section class="glass panel"><h2>Cierres anteriores</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Turno</th><th class="r">Ventas</th><th class="r">Efectivo esperado</th><th class="r">Contado</th><th class="r">Diferencia</th><th></th></tr></thead><tbody>${closed.map(s => { const r = CV.shiftSummary(s, sales, cm);
+    const hist = closed.length ? `<section class="glass panel"><h2>Cierres anteriores</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Turno</th><th class="r">Ventas</th><th class="r">Efectivo esperado</th><th class="r">Contado</th><th class="r">Diferencia</th><th><span class="vh">Acciones</span></th></tr></thead><tbody>${closed.map(s => { const r = CV.shiftSummary(s, sales, cm);
       return `<tr><td>${fmtDate(s.openedAt)} → ${fmtDate(s.closedAt, { hour: "2-digit", minute: "2-digit" })}</td><td class="r" data-l="Ventas">${money(r.sales)}</td><td class="r" data-l="Esperado">${money(r.expectedCash)}</td><td class="r" data-l="Contado">${money(s.countedCash)}</td><td class="r" data-l="Diferencia" style="color:${r.difference < 0 ? "var(--bad)" : r.difference > 0 ? "var(--warn)" : "var(--ok)"}">${r.difference > 0 ? "+" : ""}${money(r.difference)}</td><td class="acts"><button class="btn sm" type="button" data-zprint="${esc(s.id)}">Imprimir</button></td></tr>`; }).join("")}</tbody></table></div></section>` : "";
     if (!S.shift) {
       el.innerHTML = `<div class="page"><section class="glass panel"><h2>La caja está cerrada</h2><p class="note" style="margin-bottom:14px">Ábrela con la base en efectivo para empezar a vender. Al final del día la cierras y la app te dice si cuadra.</p><button class="btn primary" type="button" id="cOpen">Abrir caja</button></section>${hist}</div>`;
@@ -238,7 +238,7 @@
         </div>
         <div class="toolbar"><span class="note">Abierta el ${fmtDate(S.shift.openedAt, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</span><span class="grow"></span>
           <button class="btn" type="button" data-cash="in">Ingreso de efectivo</button><button class="btn" type="button" data-cash="out">Retiro de efectivo</button><button class="btn primary" type="button" id="cClose">Cerrar caja</button></div>
-        <section class="glass panel"><h2>Ventas del turno <small>${mine.length}</small></h2>${mine.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>Recibo</th><th>Hora</th><th>Pago</th><th class="r">Total</th><th></th></tr></thead><tbody>${mine.map(v => `
+        <section class="glass panel"><h2>Ventas del turno <small>${mine.length}</small></h2>${mine.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>Recibo</th><th>Hora</th><th>Pago</th><th class="r">Total</th><th><span class="vh">Acciones</span></th></tr></thead><tbody>${mine.map(v => `
           <tr class="${v.status === "void" ? "off" : ""}"><td><b>${esc(v.number)}</b>${v.status === "void" ? ` <span class="tag bad">Anulada</span>` : ""}<br><small class="note">${v.items.reduce((a, i) => a + i.qty, 0)} productos</small></td><td data-l="Hora">${fmtDate(v.date, { hour: "2-digit", minute: "2-digit" })}</td><td data-l="Pago">${esc(methodName(v.payments[0].method))}</td><td class="r" data-l="Total"><b>${money(v.total)}</b></td>
           <td class="acts"><button class="btn sm" type="button" data-reprint="${esc(v.id)}">Recibo</button> ${v.status === "void" ? "" : `<button class="btn sm bad" type="button" data-void="${esc(v.id)}">Anular</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">Todavía no hay ventas en este turno.</p>`}</section>
         ${hist}</div>`;
@@ -347,7 +347,7 @@
         <section class="glass panel"><h2>Por método de pago</h2><div class="bars">${Object.entries(r.byMethod).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row"><span>${esc(methodName(k))}</span><em><i style="width:${v / maxM * 100}%"></i></em><b class="num">${money(v)}</b></div>`).join("")}</div></section>
       </div>
       <section class="glass panel"><h2>Más vendidos</h2><div class="bars">${r.top.slice(0, 10).map(t => `<div class="row"><span>${esc(t.name)}</span><em><i style="width:${t.qty / maxT * 100}%;background:var(--rose)"></i></em><b class="num">${t.qty} · ${money(Math.round(t.revenue))}</b></div>`).join("")}</div></section>
-      <section class="glass panel"><h2>Ventas del periodo <small>${inRange.length}</small></h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Recibo</th><th>Fecha</th><th>Pago</th><th class="r">Total</th><th></th></tr></thead><tbody>${inRange.slice(0, 200).map(v => `<tr class="${v.status === "void" ? "off" : ""}"><td><b>${esc(v.number)}</b>${v.status === "void" ? ` <span class="tag bad">Anulada</span>` : ""}</td><td data-l="Fecha">${fmtDate(v.date)}</td><td data-l="Pago">${esc(methodName(v.payments[0].method))}</td><td class="r" data-l="Total">${money(v.total)}</td><td class="acts"><button class="btn sm" type="button" data-reprint="${esc(v.id)}">Recibo</button></td></tr>`).join("")}</tbody></table></div></section>`
+      <section class="glass panel"><h2>Ventas del periodo <small>${inRange.length}</small></h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Recibo</th><th>Fecha</th><th>Pago</th><th class="r">Total</th><th><span class="vh">Acciones</span></th></tr></thead><tbody>${inRange.slice(0, 200).map(v => `<tr class="${v.status === "void" ? "off" : ""}"><td><b>${esc(v.number)}</b>${v.status === "void" ? ` <span class="tag bad">Anulada</span>` : ""}</td><td data-l="Fecha">${fmtDate(v.date)}</td><td data-l="Pago">${esc(methodName(v.payments[0].method))}</td><td class="r" data-l="Total">${money(v.total)}</td><td class="acts"><button class="btn sm" type="button" data-reprint="${esc(v.id)}">Recibo</button></td></tr>`).join("")}</tbody></table></div></section>`
       : `<section class="glass panel"><div class="empty"><h2>Sin ventas en este periodo</h2><p>Elige otro rango de fechas o registra ventas en Vender.</p></div></section>`}
     </div>`;
     el.querySelector(".cats").onclick = e => { const b = e.target.closest("[data-rp]"); if (b) { RS.preset = b.dataset.rp; A.route(); } };

@@ -39,7 +39,7 @@
     S.settings = Object.assign({}, CV_DEFAULTS, saved || {});
     S.settings.business = Object.assign({}, CV_DEFAULTS.business, (saved || {}).business || {});
     S.categories = (await CVDB.all("categories")).sort((a, b) => (a.order || 0) - (b.order || 0));
-    S.products = (await CVDB.all("products")).sort((a, b) => a.name.localeCompare(b.name, "es"));
+    S.products = (await CVDB.all("products")).sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true }));
     const shifts = await CVDB.all("shifts");
     S.shift = shifts.find(s => !s.closedAt) || null;
   }
@@ -186,6 +186,7 @@
       <div class="disc"><span>${S.discountPct ? `Descuento ${S.discountPct} %` : "Descuento"}</span>${S.discountPct ? `<span>−${money(t.discount)}</span>` : `<button type="button" id="discLink">Agregar</button>`}</div>`;
     $("#discLink") && $("#discLink").addEventListener("click", discountDialog);
     $("#tkTotal").textContent = money(t.total);
+    $("#tkTotal").dataset.len = money(t.total).length > 13 ? "xl" : money(t.total).length > 10 ? "l" : "";
     $("#sbTotal").textContent = money(t.total);
     $("#sbUnits").textContent = t.units === 1 ? "1 producto" : `${t.units} productos`;
     $("#tkPay").disabled = !S.cart.length;
