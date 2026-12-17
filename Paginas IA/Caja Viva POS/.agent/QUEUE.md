@@ -1,14 +1,15 @@
 # Cola
-- [ ] Puerta 2: pantalla Vender en estilo oscuro con vidrio (escritorio y celular)
+- [x] Puerta 2: pantalla Vender en estilo oscuro con vidrio (aprobada)
 - [x] logic.js + pruebas unitarias (16 en verde)
 - [x] db.js (IndexedDB) + datos de demostración
-- [ ] Productos y categorías
-- [ ] Venta completa, recibo y anulación
-- [ ] Inventario
-- [ ] Caja (apertura y cierre)
-- [ ] Reportes y CSV
-- [ ] Ajustes y respaldo
-- [ ] PWA offline
-- [ ] Pruebas e2e, auditoría, break-ui
-- [ ] Revisión independiente
+- [x] Productos y categorías
+- [x] Venta completa, recibo (80 mm) y anulación
+- [x] Inventario (entradas, ajustes, historial)
+- [x] Caja (apertura, ingresos/retiros, cierre con diferencia, historial)
+- [x] Reportes y CSV
+- [x] Ajustes y respaldo
+- [x] PWA offline
+- [x] Pruebas e2e (14/14), axe en 28 pantallas (0), audit.js (95/100/100/100), datos extremos
+- [ ] Revisión independiente (en curso)
+- [ ] Documentación (README)
 - [ ] Puerta 3

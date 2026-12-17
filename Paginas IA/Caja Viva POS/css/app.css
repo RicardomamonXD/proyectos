@@ -234,3 +234,13 @@ dialog::backdrop{background:rgba(4,7,16,.6);-webkit-backdrop-filter:blur(4px);ba
   .stack td.acts{grid-column:1/-1;text-align:left}
   .bars .row{grid-template-columns:80px minmax(0,1fr) auto}
 }
+
+/* Ajustes tras la revisión independiente */
+.taxnote{padding:0 18px;color:var(--soft);font-size:12.5px;text-align:right;min-height:0}
+.taxnote:empty{display:none}
+.shift.stale i{background:var(--warn);box-shadow:0 0 0 4px rgba(255,200,87,.2)}
+.tbl .acts{width:1%}
+.tile .pr small{font-size:12px;color:var(--soft);font-weight:600;font-stretch:100%}
+@media (max-width:860px){
+  .toast{top:70px;bottom:auto}
+}

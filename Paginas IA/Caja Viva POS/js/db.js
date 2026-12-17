@@ -12,6 +12,8 @@
     meta: { keyPath: "key" }
   };
   let db = null, memory = null;
+  const channel = "BroadcastChannel" in root ? new BroadcastChannel("caja-viva") : null;
+  const changed = () => { try { channel && channel.postMessage({ type: "changed", at: Date.now() }); } catch (e) {} };
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const req = r => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
@@ -50,11 +52,12 @@
   async function put(store, value) {
     if (memory) { mem(store).set(keyOf(store, value), clone(value)); return value; }
     await req(db.transaction(store, "readwrite").objectStore(store).put(value));
-    return value;
+    changed(); return value;
   }
   async function del(store, key) {
     if (memory) { mem(store).delete(key); return; }
     await req(db.transaction(store, "readwrite").objectStore(store).delete(key));
+    changed();
   }
   async function clear(store) {
     if (memory) { mem(store).clear(); return; }
@@ -68,8 +71,43 @@
       const names = [...new Set(ops.map(o => o.store))];
       const tx = db.transaction(names, "readwrite");
       for (const o of ops) { const s = tx.objectStore(o.store); o.del != null ? s.delete(o.del) : s.put(o.put); }
-      tx.oncomplete = () => ok(); tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error || new Error("abortada"));
+      tx.oncomplete = () => { changed(); ok(); }; tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error || new Error("abortada"));
     });
+  }
+
+  /*
+   * Guarda una venta leyendo el consecutivo y el stock DENTRO de la misma transacción,
+   * para que dos pestañas o dos clics no repitan números ni pierdan descuentos de stock.
+   * build({ settings, products }) devuelve { ops, result } o lanza un Error con el motivo.
+   */
+  async function commitSale(productIds, build) {
+    const run = () => new Promise((ok, ko) => {
+      if (memory) {
+        try {
+          const settings = (mem("meta").get("settings") || {}).value || {};
+          const products = {}; for (const id of productIds) { const v = mem("products").get(id); if (v) products[id] = clone(v); }
+          const out = build({ settings: clone(settings), products });
+          for (const o of out.ops) o.del != null ? mem(o.store).delete(o.del) : mem(o.store).set(keyOf(o.store, o.put), clone(o.put));
+          return ok(out.result);
+        } catch (e) { return ko(e); }
+      }
+      const tx = db.transaction(["meta", "products", "sales", "stockMoves"], "readwrite");
+      const fresh = { settings: null, products: {} };
+      let pending = 1 + productIds.length, out = null, failed = null;
+      const done = () => {
+        if (--pending) return;
+        try {
+          out = build(fresh);
+          for (const o of out.ops) { const st = tx.objectStore(o.store); o.del != null ? st.delete(o.del) : st.put(o.put); }
+        } catch (e) { failed = e; tx.abort(); }
+      };
+      const g = tx.objectStore("meta").get("settings"); g.onsuccess = () => { fresh.settings = (g.result || {}).value || {}; done(); };
+      for (const id of productIds) { const r = tx.objectStore("products").get(id); r.onsuccess = () => { if (r.result) fresh.products[id] = r.result; done(); }; }
+      tx.oncomplete = () => { changed(); ok(out.result); };
+      tx.onabort = () => ko(failed || tx.error || new Error("No se pudo guardar."));
+    });
+    // Web Locks: si el navegador lo permite, solo una pestaña guarda a la vez.
+    return root.navigator && navigator.locks ? navigator.locks.request("caja-viva-venta", run) : run();
   }
 
   async function getMeta(key, fallback) { const v = await get("meta", key); return v ? v.value : fallback; }
@@ -80,13 +118,40 @@
     for (const s of Object.keys(STORES)) out.data[s] = await all(s);
     return out;
   }
-  async function importAll(json) {
-    if (!json || json.app !== "caja-viva" || !json.data) throw new Error("El archivo no es un respaldo de Caja Viva.");
-    const ops = [];
-    for (const s of Object.keys(STORES)) { await clear(s); for (const v of json.data[s] || []) ops.push({ store: s, put: v }); }
-    await batch(ops);
+  const NUM = { products: ["price", "cost", "stock", "minStock", "taxRate"], sales: ["n", "date", "gross", "discount", "discountPct", "subtotal", "tax", "total", "received", "change"],
+    stockMoves: ["date", "qty", "before", "after"], cashMoves: ["date", "amount"], shifts: ["openedAt", "closedAt", "openingCash", "countedCash"] };
+  /* Revisa un respaldo antes de tocar nada. Devuelve los datos limpios o lanza un Error claro. */
+  function validate(json) {
+    if (!json || json.app !== "caja-viva" || !json.data || typeof json.data !== "object") throw new Error("El archivo no es un respaldo de Caja Viva.");
+    const clean = {};
+    for (const [s, cfg] of Object.entries(STORES)) {
+      const list = json.data[s] || [];
+      if (!Array.isArray(list)) throw new Error(`El respaldo está dañado (${s}).`);
+      clean[s] = list.map((v, i) => {
+        if (!v || typeof v !== "object" || v[cfg.keyPath] == null || v[cfg.keyPath] === "") throw new Error(`El respaldo está dañado: falta el identificador en ${s} #${i + 1}.`);
+        const c = clone(v);
+        for (const f of NUM[s] || []) if (c[f] != null) { const n = Number(c[f]); if (!isFinite(n)) throw new Error(`El respaldo está dañado: ${f} no es un número en ${s} #${i + 1}.`); c[f] = n; }
+        if (s === "sales") { c.items = (c.items || []).map(it => Object.assign({}, it, { price: Number(it.price) || 0, qty: Number(it.qty) || 0, taxRate: Number(it.taxRate) || 0, cost: Number(it.cost) || 0 })); c.payments = (c.payments || []).map(p => ({ method: String(p.method), amount: Number(p.amount) || 0 })); }
+        return c;
+      });
+    }
+    if (!clean.meta.some(m => m.key === "initialized")) clean.meta.push({ key: "initialized", value: true });
+    return clean;
   }
-  async function wipe() { for (const s of Object.keys(STORES)) await clear(s); }
+  /* Reemplaza todo en UNA transacción: si algo falla, los datos actuales quedan intactos. */
+  async function importAll(json) {
+    const data = validate(json);
+    if (memory) { for (const s of Object.keys(STORES)) { mem(s).clear(); for (const v of data[s]) mem(s).set(keyOf(s, v), v); } return; }
+    await new Promise((ok, ko) => {
+      const tx = db.transaction(Object.keys(STORES), "readwrite");
+      for (const s of Object.keys(STORES)) { const st = tx.objectStore(s); st.clear(); for (const v of data[s]) st.put(v); }
+      tx.oncomplete = () => { changed(); ok(); }; tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error || new Error("No se pudo restaurar."));
+    });
+  }
+  async function wipe() {
+    if (memory) { for (const s of Object.keys(STORES)) mem(s).clear(); return; }
+    await new Promise((ok, ko) => { const tx = db.transaction(Object.keys(STORES), "readwrite"); for (const s of Object.keys(STORES)) tx.objectStore(s).clear(); tx.oncomplete = () => { changed(); ok(); }; tx.onerror = () => ko(tx.error); });
+  }
 
-  root.CVDB = { open, all, get, put, del, clear, batch, getMeta, setMeta, exportAll, importAll, wipe, uid, isPersistent: () => !memory };
+  root.CVDB = { open, all, get, put, del, clear, batch, commitSale, getMeta, setMeta, exportAll, importAll, validate, wipe, uid, isPersistent: () => !memory, onChange: fn => channel && channel.addEventListener("message", e => e.data && e.data.type === "changed" && fn()) };
 })(window);

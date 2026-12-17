@@ -45,7 +45,7 @@ async def desktop(b):
         stock_before = await num(pg, '[data-add="p1"] .st')
         for pid in ["p1", "p1", "p5"]: await pg.click(f'[data-add="{pid}"]')
         assert await num(pg, "#tkTotal") == 3500 * 2 + 6500
-        await pg.click("#tkDisc"); await pg.fill("#dPct", "10"); await pg.click("#fDisc button.primary")
+        await pg.click("#tkDisc"); await pg.fill("#dVal", "10"); await pg.click("#fDisc button.primary")
         assert await num(pg, "#tkTotal") == 12150, await pg.text_content("#tkTotal")
         await pg.click("#tkPay"); await pg.fill("#base", "100000"); await pg.click("#fShift button.primary")
         await pg.fill("#paid", "10000"); assert await pg.is_disabled("#pOk"), "no debe dejar cobrar si falta dinero"
@@ -64,14 +64,14 @@ async def desktop(b):
     async def t_product():
         await pg.goto(URL + "#productos"); await pg.wait_for_timeout(300)
         await pg.click("#pNew"); await pg.fill("#fName", "Té helado"); await pg.fill("#fCode", "7702004003508")
-        await pg.fill("#fPrice", "3.900"); await pg.fill("#fStock", "12"); await pg.click("#fProd button.primary")
-        assert "ya lo usa" in await pg.text_content("#fErr"), "debe rechazar un código repetido"
+        await pg.fill("#fPrice", "3,900"); await pg.fill("#fStock", "12"); await pg.click("#fProd button.primary")
+        await expect(pg.locator("#fErr")).to_contain_text("ya lo usa")
         await pg.fill("#fCode", "TE001"); await pg.click("#fProd button.primary"); await pg.wait_for_timeout(300)
         await expect(pg.locator("#pRows")).to_contain_text("Té helado")
         await pg.goto(URL + "#vender"); await pg.wait_for_timeout(300)
         await pg.fill("#q", "TE001"); await pg.press("#q", "Enter")
         await expect(pg.locator("#lines")).to_contain_text("Té helado")
-        assert await num(pg, "#tkTotal") == 3900
+        assert await num(pg, "#tkTotal") == 3900, "3,900 debe leerse como tres mil novecientos"
         await pg.click("#tkClear")
     await check("Crear producto, código único y lector de código de barras", t_product())
 
@@ -154,6 +154,83 @@ async def desktop(b):
         await expect(pg.locator("#dlg")).to_contain_text("Abrir caja")
         await pg.keyboard.press("Escape")
     await check("Atajos F2 y F9", t_keys())
+
+
+    async def t_double_click():
+        await pg.goto(URL + "#vender"); await pg.wait_for_timeout(300)
+        before = await (await pg.evaluate_handle("CVApp.byId('p3').stock")).json_value()
+        n_before = len(await pg.evaluate("CVDB.all('sales')"))
+        await pg.click('[data-add="p3"]'); await pg.click("#tkPay")
+        if await pg.locator("#base").count(): await pg.fill("#base", "0"); await pg.click("#fShift button.primary"); await pg.wait_for_timeout(300)
+        await pg.evaluate("""() => { const f = document.querySelector('#fPay'); f.requestSubmit(); f.requestSubmit(); }""")
+        await pg.wait_for_timeout(800); await pg.keyboard.press("Escape")
+        sales = await pg.evaluate("CVDB.all('sales')")
+        assert len(sales) == n_before + 1, f"se guardaron {len(sales) - n_before} ventas"
+        nums = [v["number"] for v in sales]; assert len(nums) == len(set(nums)), "números de recibo repetidos"
+        after = await (await pg.evaluate_handle("CVDB.get('products','p3').then(p=>p.stock)")).json_value()
+        assert after == before - 1
+    await check("Doble clic en «Confirmar venta» guarda una sola venta", t_double_click())
+
+    async def t_two_tabs():
+        pg2 = await ctx.new_page(); await pg2.goto(URL, wait_until="networkidle"); await pg2.wait_for_timeout(500)
+        st0 = await (await pg.evaluate_handle("CVDB.get('products','p7').then(p=>p.stock)")).json_value()
+        for page in (pg, pg2):
+            await page.goto(URL + "#vender"); await page.wait_for_timeout(300)
+            await page.click('[data-add="p7"]')
+        for page in (pg, pg2):
+            await page.click("#tkPay"); await page.wait_for_timeout(200)
+            if await page.locator("#base").count(): await page.fill("#base", "0"); await page.click("#fShift button.primary"); await page.wait_for_timeout(300)
+            await page.click("#pOk"); await page.wait_for_timeout(500); await page.keyboard.press("Escape")
+        sales = await pg.evaluate("CVDB.all('sales')"); nums = [v["number"] for v in sales]
+        assert len(nums) == len(set(nums)), "dos pestañas repitieron el número de recibo"
+        st1 = await (await pg.evaluate_handle("CVDB.get('products','p7').then(p=>p.stock)")).json_value()
+        assert st1 == st0 - 2, f"stock {st0} -> {st1}, debía bajar 2"
+        await pg2.close()
+    await check("Dos pestañas: sin números repetidos ni stock perdido", t_two_tabs())
+
+    async def t_bad_backup_keeps_data():
+        before = len(await pg.evaluate("CVDB.all('products')"))
+        bad = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False); bad.write(json.dumps({"app": "caja-viva", "data": {"products": [{"name": "sin id"}]}})); bad.close()
+        await pg.goto(URL + "#ajustes"); await pg.wait_for_timeout(300)
+        await pg.set_input_files("#dImp", bad.name); await pg.wait_for_timeout(400)
+        await expect(pg.locator("#toast")).to_contain_text("dañado")
+        await pg.reload(wait_until="networkidle"); await pg.wait_for_timeout(400)
+        assert len(await pg.evaluate("CVDB.all('products')")) == before, "un respaldo dañado no debe borrar nada"
+    await check("Respaldo dañado no borra los datos", t_bad_backup_keeps_data())
+
+    async def t_deleted_in_cart_and_reload():
+        await pg.goto(URL + "#vender"); await pg.wait_for_timeout(300)
+        await pg.click('[data-add="p10"]'); await pg.click('[data-add="p12"]'); await pg.wait_for_timeout(400)
+        await pg.reload(wait_until="networkidle"); await pg.wait_for_timeout(500)
+        await expect(pg.locator("#lines")).to_contain_text("Huevos"); await expect(pg.locator("#lines")).to_contain_text("Queso")
+        await pg.goto(URL + "#productos"); await pg.wait_for_timeout(300)
+        await pg.click('[data-edit="p12"]'); await pg.click("#fDel"); await pg.click("#cYes"); await pg.wait_for_timeout(400)
+        await pg.goto(URL + "#vender"); await pg.wait_for_timeout(300)
+        lines = await pg.text_content("#lines"); assert "Queso" not in lines and "Huevos" in lines
+        await pg.click("#tkClear")
+    await check("La venta sobrevive a recargar y quita productos eliminados", t_deleted_in_cart_and_reload())
+
+    async def t_mixed_amount_kg():
+        await pg.goto(URL + "#productos"); await pg.wait_for_timeout(300)
+        await pg.click("#pNew"); await pg.fill("#fName", "Tomate"); await pg.fill("#fPrice", "4.000"); await pg.select_option("#fUnit", "kg"); await pg.fill("#fStock", "10"); await pg.click("#fProd button.primary"); await pg.wait_for_timeout(400)
+        await pg.goto(URL + "#vender"); await pg.wait_for_timeout(300)
+        await pg.fill("#q", "Tomate"); await pg.press("#q", "Enter"); await pg.fill("#wKg", "1,5"); await pg.click("#fW button.primary")
+        assert await num(pg, "#tkTotal") == 6000
+        await pg.click('[data-add="p4"]')            # café 2.000
+        await pg.click("#tkDisc"); await pg.click('label:has(input[value="amt"])'); await pg.fill("#dVal", "1,000"); await pg.click("#fDisc button.primary")
+        assert await num(pg, "#tkTotal") == 7000, await pg.text_content("#tkTotal")
+        await pg.click("#tkPay"); await pg.wait_for_timeout(200)
+        if await pg.locator("#base").count(): await pg.fill("#base", "0"); await pg.click("#fShift button.primary"); await pg.wait_for_timeout(300)
+        await pg.click('label:has(input[value="__mixed"])'); await pg.fill("#mx_card", "5000"); await pg.fill("#mx_cash", "10000")
+        assert await num(pg, "#chg strong") == 8000
+        await pg.click("#pOk"); await pg.wait_for_timeout(500)
+        sale = (await pg.evaluate("CVDB.all('sales').then(s=>s.sort((a,b)=>b.n-a.n)[0])"))
+        pays = {p["method"]: p["amount"] for p in sale["payments"]}
+        assert pays == {"card": 5000, "cash": 2000}, pays
+        stock = await (await pg.evaluate_handle("CVApp.S.products.find(p=>p.name==='Tomate').stock")).json_value()
+        assert abs(stock - 8.5) < 1e-9
+        await pg.keyboard.press("Escape")
+    await check("Peso en kilos, descuento en pesos y pago mixto", t_mixed_amount_kg())
 
     async def t_err():
         assert not errors, errors

@@ -12,18 +12,21 @@
     }).format(n || 0);
   }
 
-  /* Convierte "12.500", "$ 12.500,50" o "12500" en número. */
+  /* Convierte texto en número. Pensado para pesos: "50,000", "50.000" y "1.250.000" son miles;
+     "12.500,50" y "3,5" llevan decimales. Devuelve 0 si no hay número. */
   function parseMoney(str) {
-    if (typeof str === "number") return str;
-    let s = String(str || "").replace(/[^\d,.-]/g, "");
+    if (typeof str === "number") return isFinite(str) ? str : 0;
+    let s = String(str || "").trim().replace(/[^\d,.-]/g, "");
     if (!s) return 0;
-    const lastComma = s.lastIndexOf(","), lastDot = s.lastIndexOf(".");
-    if (lastComma > lastDot) s = s.replace(/\./g, "").replace(",", ".");          // 12.500,50
-    else if (lastDot > -1 && s.length - lastDot - 1 === 3 && s.indexOf(".") !== lastDot) s = s.replace(/\./g, ""); // 1.250.000
-    else if (lastDot > -1 && s.length - lastDot - 1 === 3 && lastComma === -1) s = s.replace(".", "");            // 12.500
-    else s = s.replace(/,/g, "");
+    const neg = s.startsWith("-"); s = s.replace(/-/g, "");
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, "");           // separadores de miles
+    else {
+      const lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+      const dec = Math.max(lc, ld);
+      if (dec > -1) s = s.slice(0, dec).replace(/[.,]/g, "") + "." + s.slice(dec + 1).replace(/[.,]/g, "");
+    }
     const n = parseFloat(s);
-    return isFinite(n) ? n : 0;
+    return isFinite(n) ? (neg ? -n : n) : 0;
   }
 
   /*
@@ -33,8 +36,12 @@
    * Devuelve { gross, discount, subtotal, taxes: {tasa: valor}, tax, total, units }
    */
   function totals(items, opts) {
-    opts = Object.assign({ pricesIncludeTax: true, discountPct: 0, decimals: 0 }, opts || {});
-    const pct = Math.min(Math.max(+opts.discountPct || 0, 0), 100) / 100;
+    opts = Object.assign({ pricesIncludeTax: true, discountPct: 0, discountAmount: 0, decimals: 0 }, opts || {});
+    let pct = Math.min(Math.max(+opts.discountPct || 0, 0), 100) / 100;
+    if (+opts.discountAmount > 0) {          // descuento en dinero: se reparte como porcentaje del bruto
+      const g = (items || []).reduce((a, it) => a + Math.max(0, +it.price || 0) * Math.max(0, +it.qty || 0), 0);
+      pct = g ? Math.min(+opts.discountAmount, g) / g : 0;
+    }
     let gross = 0, subtotal = 0, units = 0;
     const taxes = {};
     for (const it of items || []) {

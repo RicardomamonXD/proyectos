@@ -54,6 +54,27 @@ test("billetes sugeridos", () => {
   assert.equal(CV.quickCash(20000)[0], 20000);
 });
 
+test("comas como separador de miles (error encontrado en la revisión)", () => {
+  assert.equal(CV.parseMoney("3,500"), 3500);
+  assert.equal(CV.parseMoney("50,000"), 50000);
+  assert.equal(CV.parseMoney("1,250,000"), 1250000);
+  assert.equal(CV.parseMoney("3,5"), 3.5);
+  assert.equal(CV.parseMoney("2.5"), 2.5);
+  assert.equal(CV.parseMoney("-5.000"), -5000);
+});
+
+test("descuento en pesos", () => {
+  const t = CV.totals([{ price: 10000, qty: 2, taxRate: 0 }], { discountAmount: 3000 });
+  assert.equal(t.discount, 3000);
+  assert.equal(t.total, 17000);
+  assert.equal(CV.totals([{ price: 1000, qty: 1 }], { discountAmount: 5000 }).total, 0);
+});
+
+test("cantidades con decimales (venta por peso)", () => {
+  const t = CV.totals([{ price: 12000, qty: 0.75, taxRate: 0 }]);
+  assert.equal(t.total, 9000);
+});
+
 test("leer valores de dinero escritos de varias formas", () => {
   assert.equal(CV.parseMoney("12.500"), 12500);
   assert.equal(CV.parseMoney("$ 1.250.000"), 1250000);
