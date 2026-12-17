@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fogón · Cocina a la brasa</title>
+<meta name="description" content="Plantilla para restaurante: menú con filtros por categoría y dieta, pedido a domicilio por WhatsApp, reservas, horario abierto ahora y ubicación.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1512'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%23ff6a2b'%3EF%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1c1512">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fogón · Cocina a la brasa">
+<meta property="og:description" content="Plantilla para restaurante: menú con filtros por categoría y dieta, pedido a domicilio por WhatsApp, reservas, horario abierto ahora y ubicación.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=Karla:wght@400;600;700&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#17110e);--ink:light-dark(#22160f,#f7ece3);--soft:light-dark(#6a564a,#c2ab9c);--coal:#1c1512;--fire:#ff6a2b;--firet:light-dark(#c2410c,#ff8f5c);--card:light-dark(#fff,#221914);--line:light-dark(#eadccf,#3a2a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Karla",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bitter",serif;margin:0 0 .4em;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:80px 0}
+:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;background:var(--fire);color:#1c0a00;font-weight:700;border:0;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.l{background:none;color:inherit;border:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--coal);color:#f7ece3}
+.top .wrap{display:flex;align-items:center;gap:22px;height:70px}
+.logo{font-family:"Bitter";font-weight:800;font-size:26px;text-decoration:none;flex:none}.logo span{color:var(--fire)}
+.top nav{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}.top nav a{text-decoration:none;white-space:nowrap}
+.status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.status i{width:10px;height:10px;border-radius:50%;background:#8a7d74}.status i.on{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8433}
+@media(max-width:860px){.top nav{display:none}.status{margin-left:auto}}
+.hero{background:var(--coal);color:#f7ece3;padding:40px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center}
+.hero h1{font-size:clamp(44px,6.4vw,84px)}
+.hero p{font-size:19px;color:#d4c1b4;max-width:42ch}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 50px}
+.hero svg{width:100%;height:auto;display:block}
+.flame{animation:fl 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes fl{50%{transform:scaleY(1.08) skewX(2deg)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-width:420px;margin:0 auto}.hero .ctas{margin-bottom:20px}}
+</style>
+<header class="top"><div class="wrap"><a class="logo" href="#">Fogón<span>.</span></a><nav aria-label="Principal"><a href="#menu">Menú</a><a href="#pedido">Domicilio</a><a href="#reservas">Reservas</a><a href="#visita">Ubicación</a></nav><div class="status" aria-live="polite"><i id="dot"></i><span id="st"></span></div></div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div><h1>Carnes, arepas y vegetales a la brasa de leña</h1><p>Cocina colombiana con fuego de verdad, en el corazón de Cali. Para venir con calma o pedir a casa.</p>
+  <div class="ctas"><a class="btn" href="#menu">Ver el menú</a><a class="btn l" href="#reservas">Reservar mesa</a></div></div>
+  <svg viewBox="0 0 460 360" aria-hidden="true"><ellipse cx="230" cy="320" rx="190" ry="22" fill="#00000055"/><rect x="70" y="200" width="320" height="120" rx="14" fill="#3a2a21"/><rect x="70" y="190" width="320" height="18" rx="6" fill="#5a4234"/>
+  <g class="flame"><path d="M150 200c-20-40 10-60 20-90 10 30 40 50 20 90z" fill="#ff6a2b"/><path d="M230 200c-28-56 14-84 28-126 14 42 56 70 28 126z" fill="#ff6a2b"/><path d="M310 200c-20-40 10-60 20-90 10 30 40 50 20 90z" fill="#ff6a2b"/><path d="M236 200c-14-30 8-44 14-66 8 22 30 36 16 66z" fill="#ffd27a"/></g>
+  <g stroke="#9c8a7e" stroke-width="5"><path d="M90 186h280"/><path d="M90 172h280"/></g>
+  <rect x="120" y="150" width="90" height="22" rx="11" fill="#8b3a1d"/><rect x="240" y="146" width="100" height="26" rx="13" fill="#a8471f"/><g stroke="#3a1808" stroke-width="3"><path d="M138 154l10 14M160 154l10 14M182 154l10 14M262 150l10 18M286 150l10 18M310 150l10 18"/></g>
+  <circle cx="400" cy="70" r="5" fill="#ffd27a"/><circle cx="60" cy="110" r="4" fill="#ff6a2b"/><circle cx="380" cy="130" r="3" fill="#ff6a2b"/></svg>
+</div></section>
+
+<style>
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+.cats button,.diet button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:none;color:inherit;font:600 15px "Karla";cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.diet{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;align-items:center}
+.diet span{color:var(--soft);font-size:15px;margin-right:4px}
+.diet button{min-height:38px;font-size:14px}
+.diet button[aria-pressed=true]{border-color:var(--fire);background:color-mix(in srgb,var(--fire) 14%,transparent)}
+.dishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.dish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:18px 0;border-bottom:1px dashed var(--line)}
+.dish h3{margin:0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dish .pr{font-family:"Bitter";font-weight:800;font-size:19px;white-space:nowrap}
+.dish p{margin:0;color:var(--soft);font-size:15px}
+.dish .tg{font-family:"Karla";font-size:12px;font-weight:700;color:var(--firet);border:1px solid currentColor;border-radius:999px;padding:0 8px}
+.dish .ad{grid-row:span 1;justify-self:end;display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px}
+.dish .ad button{width:40px;height:40px;border:0;background:none;color:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.dish .ad span{min-width:20px;text-align:center;font-weight:700}
+@media(max-width:820px){.dishes{grid-template-columns:1fr}}
+.bag{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:flex;gap:14px;align-items:center;background:var(--coal);color:#f7ece3;padding:10px 10px 10px 20px;border-radius:999px;box-shadow:0 12px 30px #0006;width:max-content;max-width:calc(100vw - 24px)}
+.bag b{white-space:nowrap}
+</style>
+<section id="menu"><div class="wrap">
+  <h2>Menú</h2>
+  <div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+  <div class="diet" id="diet" role="group" aria-label="Preferencias"><span>Mostrar solo:</span></div>
+  <div class="dishes" id="dishes" aria-live="polite"></div>
+  <p style="font-size:13px;color:var(--soft);margin-top:20px">Platos y precios de muestra. Precios con impuestos incluidos.</p>
+</div></section>
+<div class="bag" id="bag" hidden><span id="bagT"></span><a class="btn" href="#pedido">Ver pedido</a></div>
+
+<style>
+.order{background:var(--coal);color:#f7ece3}
+.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.order p.l{color:#d4c1b4;font-size:18px}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;display:grid;gap:12px}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.box label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+.box input,.box select,.box textarea{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--line);padding:10px 12px;background:var(--bg);color:inherit;font:16px "Karla"}
+.seg{display:flex;gap:8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700;margin:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--fire)}
+.tot{display:flex;justify-content:space-between;font-family:"Bitter";font-size:24px;font-weight:800}
+.err{color:#c2410c;font-weight:700;font-size:15px}
+@media(max-width:860px){.order .wrap{grid-template-columns:1fr}}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots label{min-height:42px;padding:0 14px;display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:15px;margin:0}
+.slots input{position:absolute;opacity:0;width:1px;height:1px}
+.slots label:has(input:checked){background:var(--fire);border-color:var(--fire);color:#1c0a00}
+.slots label:has(input:focus-visible){outline:3px solid var(--ink)}
+.slots label:has(input:disabled){opacity:.4;text-decoration:line-through;cursor:not-allowed}
+@media(max-width:860px){.res{grid-template-columns:1fr}}
+.visit{background:var(--fire);color:#1c0a00}
+.visit .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.visit table{border-collapse:collapse;width:100%}.visit td{padding:6px 0;border-bottom:1px solid #1c0a0033}.visit td+td{text-align:right;font-weight:700}
+.visit tr.today td{font-weight:800;text-decoration:underline}
+.visit .btn{background:#1c0a00;color:#fff}
+@media(max-width:860px){.visit .wrap{grid-template-columns:1fr}}
+footer{background:var(--coal);color:#bfa999;padding:30px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section class="order" id="pedido"><div class="wrap">
+  <div><h2>Pide a domicilio o para recoger</h2><p class="l">Arma tu pedido en el menú y lo enviamos por WhatsApp a la cocina. Domicilio en 35 a 50 minutos en zonas cercanas.</p></div>
+  <div class="box">
+    <div id="lines"></div>
+    <div class="seg" role="radiogroup" aria-label="Entrega"><label><input type="radio" name="dl" value="Domicilio" checked>Domicilio</label><label><input type="radio" name="dl" value="Recoger">Recoger</label></div>
+    <div id="addrW"><label for="addr">Dirección</label><input id="addr" autocomplete="street-address" placeholder="Calle, número y barrio"></div>
+    <div><label for="nm">Nombre</label><input id="nm" autocomplete="given-name"></div>
+    <div><label for="nt">Notas para la cocina (opcional)</label><input id="nt" placeholder="Término de la carne, sin cebolla…"></div>
+    <div class="ln"><span>Domicilio</span><span id="dfee"></span></div>
+    <div class="tot"><span>Total</span><span id="tot"></span></div>
+    <p class="err" id="oErr" role="alert" hidden></p>
+    <a class="btn" id="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+  </div>
+</div></section>
+
+<section id="reservas"><div class="wrap res">
+  <div><h2>Reserva tu mesa</h2><p style="color:var(--soft);font-size:18px">Para grupos de más de 10 personas o eventos privados, escríbenos directamente.</p></div>
+  <form class="box" id="rf" novalidate>
+    <div class="grid2"><div><label for="rd">Fecha</label><input type="date" id="rd"></div><div><label for="rp">Personas</label><select id="rp"></select></div></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;margin-bottom:8px">Hora</legend><div class="slots" id="slots"></div></fieldset>
+    <div><label for="rn">Nombre de la reserva</label><input id="rn" autocomplete="name"></div>
+    <p class="err" id="rErr" role="alert" hidden></p>
+    <a class="btn" id="rsend" href="#" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+  </form>
+</div></section>
+
+<section class="visit" id="visita"><div class="wrap">
+  <div><h2>Visítanos</h2><p>Carrera 00 # 00-00, barrio San Antonio, Cali.</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=San+Antonio+Cali" target="_blank" rel="noopener">Cómo llegar</a></div>
+  <div><h3>Horario</h3><table><tbody id="hrs"></tbody></table></div>
+  <div><h3>Contacto</h3><p>WhatsApp: +57 300 000 0000<br>reservas@tudominio.com<br>Parqueadero aliado a media cuadra.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© <span id="y"></span> Fogón · Plantilla de restaurante de muestra</span><span>Instagram · TikTok · Política de datos</span></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const COP=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const WA="573000000000",FEE=6000;
+$("#y").textContent=new Date().getFullYear();
+const HOURS={0:["12:00","17:00"],1:null,2:["12:00","22:00"],3:["12:00","22:00"],4:["12:00","22:00"],5:["12:00","23:00"],6:["12:00","23:00"]};
+const DN=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const TZ="America/Bogota",now=new Date(),pt=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).map(x=>[x.type,x.value]));
+const d=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(pt.weekday),mins=(+pt.hour%24)*60+ +pt.minute,tm=s=>{const[a,b]=s.split(":");return a*60+ +b};
+const todayISO=`${pt.year}-${pt.month}-${pt.day}`;
+const h=HOURS[d],open=h&&mins>=tm(h[0])&&mins<tm(h[1]);
+$("#dot").classList.toggle("on",!!open);$("#st").textContent=open?"Abierto hasta las "+h[1]:"Cerrado ahora";
+$("#hrs").innerHTML=[1,2,3,4,5,6,0].map(i=>`<tr class="${i===d?"today":""}"><td>${DN[i]}</td><td>${HOURS[i]?HOURS[i].join(" – "):"Cerrado"}</td></tr>`).join("");
+const M=[
+ {id:1,c:"Entradas",n:"Arepitas de choclo",d:"Con queso costeño y suero.",p:16000,t:["veg"]},
+ {id:2,c:"Entradas",n:"Chicharrón carnudo",d:"Con limón, ají y arepa.",p:22000,t:[]},
+ {id:3,c:"Entradas",n:"Patacones con hogao",d:"Plátano verde crocante.",p:14000,t:["veg","sg"]},
+ {id:4,c:"A la brasa",n:"Punta de anca 350 g",d:"Papa criolla, chimichurri y ensalada.",p:58000,t:["sg"],star:"De la casa"},
+ {id:5,c:"A la brasa",n:"Pollo campesino",d:"Medio pollo marinado en panela y especias.",p:38000,t:["sg"]},
+ {id:6,c:"A la brasa",n:"Costillas BBQ de lulo",d:"Cocción lenta, glaseado de lulo.",p:52000,t:[]},
+ {id:7,c:"A la brasa",n:"Coliflor entera asada",d:"Tahini de ajonjolí y almendras.",p:34000,t:["veg","sg"],star:"Nuevo"},
+ {id:8,c:"Bebidas",n:"Lulada",d:"Lulo, limón y hielo.",p:9000,t:["veg","sg"]},
+ {id:9,c:"Bebidas",n:"Limonada de coco",d:"Cremosa y fría.",p:11000,t:["veg","sg"]},
+ {id:10,c:"Postres",n:"Cholado de la casa",d:"Hielo, frutas, leche condensada.",p:14000,t:["veg","sg"]},
+ {id:11,c:"Postres",n:"Torta de natas",d:"Receta de la abuela.",p:12000,t:["veg"]}];
+const CATS=["Todo","Entradas","A la brasa","Bebidas","Postres"],D={veg:"Vegetariano",sg:"Sin gluten"};let cat="Todo",diet=new Set(),cart={};
+$("#cats").innerHTML=CATS.map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join("");
+$("#diet").insertAdjacentHTML("beforeend",Object.entries(D).map(([k,v])=>`<button aria-pressed="false" data-d="${k}">${v}</button>`).join(""));
+$("#cats").onclick=e=>{if(e.target.tagName!=="BUTTON")return;cat=e.target.textContent;[...$("#cats").children].forEach(b=>b.setAttribute("aria-pressed",b===e.target));menu()};
+$("#diet").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;diet.has(b.dataset.d)?diet.delete(b.dataset.d):diet.add(b.dataset.d);b.setAttribute("aria-pressed",diet.has(b.dataset.d));menu()};
+function menu(){const l=M.filter(m=>(cat==="Todo"||m.c===cat)&&[...diet].every(x=>m.t.includes(x)));
+ $("#dishes").innerHTML=l.map(m=>`<article class="dish"><h3>${esc(m.n)}${m.star?` <span class="tg">${m.star}</span>`:""}${m.t.map(x=>` <span class="tg">${D[x]}</span>`).join("")}</h3><span class="pr">${COP(m.p)}</span><p>${esc(m.d)}</p>
+ <span class="ad"><button data-a="${m.id}" data-v="-1" aria-label="Quitar ${esc(m.n)}" ${cart[m.id]?"":"disabled"}>−</button><span aria-label="Cantidad">${cart[m.id]||0}</span><button data-a="${m.id}" data-v="1" aria-label="Agregar ${esc(m.n)}">+</button></span></article>`).join("")||`<p>No hay platos con esos filtros.</p>`}
+const delivery=()=>document.querySelector("[name=dl]:checked").value==="Domicilio";
+function order(){const it=Object.entries(cart).filter(([,n])=>n>0).map(([id,n])=>({m:M.find(x=>x.id==id),n}));const sub=it.reduce((a,x)=>a+x.m.p*x.n,0),cnt=it.reduce((a,x)=>a+x.n,0),fee=it.length&&delivery()?FEE:0;
+ $("#lines").innerHTML=it.length?it.map(x=>`<div class="ln"><span>${x.n} × ${esc(x.m.n)}</span><b>${COP(x.m.p*x.n)}</b></div>`).join(""):`<p style="margin:0;color:var(--soft)">Aún no has agregado platos. Usa los botones + del menú.</p>`;
+ $("#dfee").textContent=!delivery()?"No aplica":it.length?COP(FEE):COP(FEE)+" (al agregar platos)";$("#tot").textContent=COP(sub+fee);$("#addrW").hidden=!delivery();
+ $("#bag").hidden=!cnt;$("#bagT").innerHTML=`<b>${cnt} platos · ${COP(sub)}</b>`;
+ const msg=`Hola Fogón, quiero pedir (${delivery()?"domicilio":"para recoger"}):\n`+it.map(x=>`• ${x.n} × ${x.m.n}`).join("\n")+`\nTotal: ${COP(sub+fee)}\nNombre: ${$("#nm").value.trim()}`+(delivery()?`\nDirección: ${$("#addr").value.trim()}`:"")+($("#nt").value.trim()?`\nNotas: ${$("#nt").value.trim()}`:"");
+ $("#send").href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;return it.length}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.dataset.a;cart[id]=Math.max(0,(cart[id]||0)+ +b.dataset.v);menu();order();
+ const nb=document.querySelector(`[data-a="${id}"][data-v="${b.dataset.v}"]`);if(nb&&!nb.disabled)nb.focus()});
+$("#pedido").addEventListener("input",order);
+$("#send").onclick=e=>{const err=[];if(!order())err.push("agrega al menos un plato");if(!$("#nm").value.trim())err.push("escribe tu nombre");if(delivery()&&!$("#addr").value.trim())err.push("escribe la dirección");
+ if(err.length){e.preventDefault();$("#oErr").hidden=false;$("#oErr").textContent="Para enviar: "+err.join(", ")+"."}else $("#oErr").hidden=true};
+/* reservas */
+const pad=n=>String(n).padStart(2,"0"),iso=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+$("#rd").min=todayISO;$("#rd").value=HOURS[d]&&mins<tm(HOURS[d][1])-90?todayISO:iso(new Date(new Date(todayISO+"T12:00").getTime()+864e5));
+$("#rp").innerHTML=[2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===2?"selected":""}>${n}</option>`).join("");
+function slots(){const [Y,Mo,Da]=$("#rd").value.split("-").map(Number),dt=new Date(Y,Mo-1,Da),hh=HOURS[dt.getDay()];
+ if(!hh){$("#slots").innerHTML=`<p style="margin:0">Ese día estamos cerrados. Elige otra fecha.</p>`;return}
+ const out=[];for(let t=tm(hh[0]);t<=tm(hh[1])-90;t+=30)out.push(t);const isToday=iso(dt)===todayISO;
+ $("#slots").innerHTML=out.map((t,i)=>`<label><input type="radio" name="rt" value="${pad(t/60|0)}:${pad(t%60)}" ${isToday&&t<mins+60?"disabled":""} ${[3,7].includes(i)?"disabled":""}>${pad(t/60|0)}:${pad(t%60)}</label>`).join("")}
+$("#rd").onchange=slots;slots();
+$("#rsend").onclick=e=>{const t=document.querySelector("[name=rt]:checked"),n=$("#rn").value.trim();
+ if(!t||!n){e.preventDefault();$("#rErr").hidden=false;$("#rErr").textContent=!t?"Elige una hora disponible.":"Escribe el nombre de la reserva.";return}
+ $("#rErr").hidden=true;$("#rsend").href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hola Fogón, quiero reservar mesa para ${$("#rp").value} personas el ${$("#rd").value} a las ${t.value}, a nombre de ${n}.`)}`};
+menu();order();
+}
+</script>
+</body>
+</html>

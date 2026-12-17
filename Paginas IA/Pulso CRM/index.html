@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso CRM · Panel de ventas con IA</title>
+<meta name="description" content="Plantilla de panel CRM con asistente de IA: embudo de ventas, prospectos, tareas e indicadores. HTML, CSS y JS sin dependencias.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffe600'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%23111'%3EP%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffe600">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pulso CRM · Panel de ventas con IA">
+<meta property="og:description" content="Plantilla de panel CRM con asistente de IA: embudo de ventas, prospectos, tareas e indicadores. HTML, CSS y JS sin dependencias.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121211);--panel:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--soft:light-dark(#5d5d58,#a8a8a2);--line:light-dark(#d8d8d4,#2e2e2b);--hi:#ffe600;--ok:#1f8a4c;--bad:#c4321f;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--ink);color:var(--bg);padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:0 8px 22px}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--hi);display:block}
+.side a{color:inherit;text-decoration:none;padding:11px 12px;border-radius:10px;opacity:.75;display:flex;gap:10px;align-items:center;min-height:44px}
+.side a[aria-current]{opacity:1;background:#ffffff1a}
+.side a:hover{opacity:1}
+.side svg{width:18px;height:18px;flex:none}
+.side .foot{margin-top:auto;font-size:13px;opacity:.6;padding:0 12px}
+main{padding:24px clamp(16px,3vw,36px) 60px;display:grid;gap:22px;align-content:start}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(26px,3vw,34px)}
+.top p{margin:4px 0 0;color:var(--soft)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.search{position:relative}.search input{min-height:44px;padding:0 14px 0 38px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);width:240px}
+.search svg{position:absolute;left:13px;top:13px;width:18px;height:18px;color:var(--soft)}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h2{font-size:18px;margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2 small{font-weight:500;font-size:13px;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi b{display:block;font-size:clamp(26px,2.6vw,34px);font-weight:800;letter-spacing:-.03em}
+.kpi span{color:var(--soft);font-size:14px}
+.kpi em{font-style:normal;font-weight:600;font-size:13px;margin-left:6px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.kpi.hl{background:var(--hi);color:#111;border-color:var(--hi)}.kpi.hl span{color:#3a3a00}.kpi.hl .up{color:#0d5c2e}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.chart{width:100%;height:240px;display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.ai{display:flex;flex-direction:column;gap:12px}
+.ai .msg{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px}
+.ai .msg.me{background:var(--ink);color:var(--bg);align-self:flex-end;max-width:85%}
+.ai .log{display:flex;flex-direction:column;gap:10px;max-height:260px;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;cursor:pointer;font-size:14px}
+.chips button:hover{border-color:var(--ink)}
+.ai form{display:flex;gap:8px}.ai input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:0 14px;background:var(--panel)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.col{background:var(--bg);border-radius:12px;padding:12px;scroll-snap-align:start;min-height:120px}
+.col h3{font-size:14px;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.col h3 span{color:var(--soft);font-weight:600}
+.deal{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.deal b{display:block}.deal p{margin:2px 0 8px;color:var(--soft);font-size:13px}
+.deal .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.deal button{min-width:40px;min-height:36px;border:1.5px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.score{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--hi);color:#111}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:14px}
+th button{background:none;border:0;font-weight:700;cursor:pointer;padding:6px 0;min-height:36px}
+td.num,th.num{text-align:right}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tasks li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks input{width:20px;height:20px;accent-color:var(--ink)}
+.tasks label{flex:1}.tasks small{color:var(--soft)}
+.done label{text-decoration:line-through;color:var(--soft)}
+.sample{font-size:13px;color:var(--soft)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;z-index:9}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;z-index:5}.brand{margin:0 10px 0 0;font-size:17px;flex:none}.side a{white-space:nowrap;flex:none}.side .foot{display:none}.search input{width:100%}.search{flex:1}.tools{width:100%}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0 3px 7.5em;position:relative;text-align:left!important}.stack td::before{content:attr(data-l);position:absolute;left:0;width:7em;color:var(--soft);font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Principal">
+  <div class="brand"><i aria-hidden="true"></i>Pulso</div>
+  <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Resumen</a>
+  <a href="#embudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Embudo</a>
+  <a href="#prospectos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11h5M19.5 8.5v5"/></svg>Prospectos</a>
+  <a href="#tareas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Tareas</a>
+  <a href="#asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Asistente IA</a>
+  <p class="foot">Datos de muestra · Plantilla Pulso CRM</p>
+</nav>
+<main>
+  <header class="top">
+    <div><h1>Buenos días, equipo comercial</h1><p id="today"></p></div>
+    <div class="tools">
+      <label class="search"><span hidden>Buscar prospecto</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar prospecto o empresa" aria-label="Buscar prospecto o empresa"></label>
+      <button class="btn" id="newDeal">+ Nuevo negocio</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Indicadores">
+    <div class="card kpi hl"><span>Ingresos del mes</span><b id="k1">—</b><span class="up">▲ 18 % vs. mes anterior</span></div>
+    <div class="card kpi"><span>Negocios abiertos</span><b id="k2">—</b><span id="k2b"></span></div>
+    <div class="card kpi"><span>Tasa de cierre</span><b>31 %</b><span class="up">▲ 4 pts</span></div>
+    <div class="card kpi"><span>Ciclo de venta</span><b>23 días</b><span class="down">▼ 2 días más lento</span></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Ingresos vs. meta <small>últimos 12 meses</small></h2>
+      <svg class="chart" id="chart" role="img" aria-label="Gráfica de ingresos mensuales frente a la meta"></svg>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Ingresos</span><span><i style="background:var(--hi)"></i>Meta</span></div>
+    </div>
+    <div class="card ai" id="asistente">
+      <h2>Asistente IA <small>respuestas de demostración</small></h2>
+      <div class="log" id="log" aria-live="polite"><div class="msg">Hola. Revisé tu embudo: hay <b>3 negocios</b> sin contacto en más de 7 días por <b id="atRisk">—</b>. ¿Te preparo los correos de seguimiento?</div></div>
+      <div class="chips" id="chips"></div>
+      <form id="ask"><input id="askIn" aria-label="Pregúntale al asistente" placeholder="Pregúntale al asistente…"><button class="btn">Enviar</button></form>
+    </div>
+  </section>
+
+  <section class="card" id="embudo">
+    <h2>Embudo de ventas <small>mueve los negocios con las flechas</small></h2>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card" id="prospectos">
+      <h2>Prospectos <small id="count"></small></h2>
+      <table class="stack"><thead><tr><th><button data-s="name">Empresa</button></th><th>Contacto</th><th><button data-s="score">Puntaje IA</button></th><th class="num"><button data-s="value">Valor</button></th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="card" id="tareas">
+      <h2>Tareas de hoy <small id="tcount"></small></h2>
+      <ul class="tasks" id="tasks"></ul>
+    </div>
+  </section>
+  <p class="sample">Todos los nombres, empresas y cifras son de muestra.</p>
+</main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const COP=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
+const short=n=>n>=1e6?"$"+(n/1e6).toFixed(1).replace(".",",")+" M":COP.format(n);
+const STAGES=["Nuevo","Calificado","Propuesta","Negociación"];
+let deals=[
+ {id:1,name:"Ferretería Andina",who:"Laura Gómez",value:18500000,stage:0,score:72,days:2,owner:"Camila"},
+ {id:2,name:"Logística Pacífico",who:"Jorge Ruiz",value:42000000,stage:2,score:88,days:9,owner:"Andrés"},
+ {id:3,name:"Café La Loma",who:"Sara Ortiz",value:6400000,stage:1,score:64,days:1,owner:"Camila"},
+ {id:4,name:"Clínica Norte",who:"Diego Paz",value:27800000,stage:3,score:91,days:3,owner:"Andrés"},
+ {id:5,name:"Textiles Rivera",who:"Marta Rivera",value:15200000,stage:1,score:55,days:11,owner:"Felipe"},
+ {id:6,name:"AgroValle",who:"Iván Mora",value:33900000,stage:2,score:79,days:8,owner:"Felipe"},
+ {id:7,name:"Estudio Prisma",who:"Ana Vélez",value:9100000,stage:0,score:47,days:4,owner:"Camila"},
+ {id:8,name:"Motos del Sur",who:"Raúl Díaz",value:21300000,stage:3,score:83,days:12,owner:"Andrés"}
+];
+let sortKey="score",dir=-1,q="";
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)};
+$("#today").textContent=new Date().toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
+function kpis(){const open=deals.filter(d=>d.stage<4);$("#k1").textContent=short(128400000);$("#k2").textContent=open.length;$("#k2b").textContent="Por "+short(open.reduce((a,d)=>a+d.value,0));
+ const late=deals.filter(d=>d.days>7);$("#atRisk").textContent=short(late.reduce((a,d)=>a+d.value,0))}
+function board(){
+ const f=d=>!q||(d.name+d.who).toLowerCase().includes(q);
+ $("#board").innerHTML=STAGES.map((s,i)=>{const list=deals.filter(d=>d.stage===i&&f(d));
+  return `<div class="col"><h3>${s}<span>${list.length} · ${short(list.reduce((a,d)=>a+d.value,0))}</span></h3>${list.map(d=>`
+  <article class="deal"><b>${esc(d.name)}</b><p>${esc(d.who)} · ${esc(d.owner)} · ${d.days} d sin contacto</p>
+  <div class="row"><span>${short(d.value)}</span><span class="score" title="Probabilidad estimada">${d.score}</span>
+  <span><button data-mv="${d.id}" data-d="-1" aria-label="Mover ${esc(d.name)} a la etapa anterior" ${i===0?"disabled":""}>←</button>
+  <button data-mv="${d.id}" data-d="1" aria-label="Mover ${esc(d.name)} a la siguiente etapa">→</button></span></div></article>`).join("")}</div>`}).join("");
+}
+function rows(){
+ const list=deals.filter(d=>!q||(d.name+d.who).toLowerCase().includes(q)).sort((a,b)=>(a[sortKey]>b[sortKey]?1:-1)*dir);
+ $("#count").textContent=list.length+" resultados";
+ $("#rows").innerHTML=list.map(d=>`<tr><td data-l="Empresa"><b>${esc(d.name)}</b></td><td data-l="Contacto">${esc(d.who)}</td><td data-l="Puntaje IA"><span class="score">${d.score}</span></td><td data-l="Valor" class="num">${short(d.value)}</td></tr>`).join("")||`<tr><td colspan="4">Sin resultados para “${esc(q)}”.</td></tr>`;
+}
+function render(){kpis();board();rows()}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-mv]");
+ if(b){const d=deals.find(x=>x.id==b.dataset.mv);d.stage+=+b.dataset.d;d.days=0;
+  if(d.stage>=4){deals=deals.filter(x=>x!==d);toast("¡Ganado! "+d.name+" · "+short(d.value))}else toast(d.name+" → "+STAGES[d.stage]);render()}
+ const s=e.target.closest("[data-s]");if(s){dir=sortKey===s.dataset.s?-dir:-1;sortKey=s.dataset.s;rows()}
+});
+$("#q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();board();rows()});
+$("#newDeal").addEventListener("click",()=>{const n=deals.length+1;deals.push({id:Date.now(),name:"Nuevo prospecto "+n,who:"Sin asignar",value:5000000,stage:0,score:50,days:0,owner:"Tú"});render();toast("Negocio creado en «Nuevo»")});
+/* gráfica */
+const rev=[62,71,68,80,77,92,88,97,104,99,115,128],goal=[70,72,75,78,80,85,88,92,96,100,105,110];
+const svg=$("#chart");
+function draw(){const W=svg.clientWidth||600,H=240,p=34,mx=140,n=rev.length,bw=(W-p)/n;
+ const y=v=>H-24-(v/mx)*(H-40);const months=["E","F","M","A","M","J","J","A","S","O","N","D"];
+ let g=`<g font-size="11" fill="currentColor" opacity=".55">${[0,50,100].map(v=>`<text x="0" y="${y(v)+4}">${v}</text><line x1="${p}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".25"/>`).join("")}</g>`;
+ g+=rev.map((v,i)=>`<rect x="${p+i*bw+bw*.18}" y="${y(v)}" width="${bw*.64}" height="${y(0)-y(v)}" rx="4" fill="var(--ink)"><title>${months[i]}: ${v} M</title></rect><text x="${p+i*bw+bw/2}" y="${H-6}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${months[i]}</text>`).join("");
+ g+=`<polyline fill="none" stroke="var(--hi)" stroke-width="3" points="${goal.map((v,i)=>`${p+i*bw+bw/2},${y(v)}`).join(" ")}"/>`;
+ g+=`<text x="${W-2}" y="${y(rev[n-1])-8}" text-anchor="end" font-weight="800" font-size="13" fill="currentColor">${rev[n-1]} M</text>`;
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+/* asistente */
+const ANS={
+ "Prioriza mis negocios":()=>"Prioriza hoy: "+deals.slice().sort((a,b)=>b.score*b.value-a.score*a.value).slice(0,3).map(d=>`<b>${esc(d.name)}</b> (${d.score})`).join(", ")+". Son los de mayor valor ponderado.",
+ "Redacta un seguimiento":()=>"Asunto: ¿Seguimos con la propuesta?<br>Hola Jorge, quería saber si pudiste revisar la propuesta para Logística Pacífico. Puedo ajustar el alcance o el plazo si lo necesitas. ¿Te queda bien una llamada el jueves?",
+ "Resume el mes":()=>"Este mes llevas "+short(128400000)+" en ingresos (+18 %). La etapa con más fricción es <b>Propuesta</b>: 2 negocios llevan más de 7 días sin respuesta.",
+ "¿Quién está en riesgo?":()=>"En riesgo por inactividad: "+deals.filter(d=>d.days>7).map(d=>`<b>${esc(d.name)}</b> (${d.days} d)`).join(", ")+"."
+};
+$("#chips").innerHTML=Object.keys(ANS).map(k=>`<button type="button">${k}</button>`).join("");
+function say(qs){const log=$("#log");log.insertAdjacentHTML("beforeend",`<div class="msg me">${esc(qs)}</div>`);
+ const k=Object.keys(ANS).find(k=>k===qs);const a=k?ANS[k]():"En la versión conectada, aquí respondería tu modelo de IA con los datos de tu CRM. Prueba una de las sugerencias.";
+ setTimeout(()=>{log.insertAdjacentHTML("beforeend",`<div class="msg">${a}</div>`);log.scrollTop=log.scrollHeight},350);log.scrollTop=log.scrollHeight}
+$("#chips").addEventListener("click",e=>{if(e.target.tagName==="BUTTON")say(e.target.textContent)});
+$("#ask").addEventListener("submit",e=>{e.preventDefault();const v=$("#askIn").value.trim();if(v){say(v);$("#askIn").value=""}});
+/* tareas */
+const T=[["Llamar a Diego Paz (Clínica Norte)","10:00"],["Enviar propuesta a AgroValle","11:30"],["Demo con Café La Loma","15:00"],["Actualizar precios del trimestre","17:00"]];
+$("#tasks").innerHTML=T.map((t,i)=>`<li><input type="checkbox" id="t${i}"><label for="t${i}">${t[0]}</label><small>${t[1]}</small></li>`).join("");
+const tc=()=>{const d=document.querySelectorAll("#tasks input:checked").length;$("#tcount").textContent=d+" de "+T.length+" hechas"};
+$("#tasks").addEventListener("change",e=>{e.target.closest("li").classList.toggle("done",e.target.checked);tc()});tc();
+render();
+}
+</script>
+</body>
+</html>

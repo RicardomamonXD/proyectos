@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula Norte · Cursos online con certificado</title>
+<meta name="description" content="Plantilla para academia de cursos online: catálogo filtrable, ruta de aprendizaje recomendada, ficha del curso con temario, planes y certificado.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff8a3d'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%231b1b2f'%3EA%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#ff8a3d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aula Norte · Cursos online con certificado">
+<meta property="og:description" content="Plantilla para academia de cursos online: catálogo filtrable, ruta de aprendizaje recomendada, ficha del curso con temario, planes y certificado.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15131f);--ink:light-dark(#1b1b2f,#f1f0f8);--soft:light-dark(#585770,#b3b1c8);--tan:#ff8a3d;--pale:light-dark(#fff4ea,#231d2a);--ind:#3b3bd6;--indt:light-dark(#3030c0,#9d9dff);--line:light-dark(#ebe6e0,#302c40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Lexend",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0 0 .4em;line-height:1.08;letter-spacing:-.025em;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:80px 0}
+:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;border:0;cursor:pointer;text-decoration:none;font-size:16px}
+.btn.i{background:var(--ind);color:#fff}
+.btn.l{background:none;color:inherit;border:2px solid currentColor}
+.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:70px}
+.logo{font-weight:800;font-size:21px;text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--tan);display:block;transform:rotate(-8deg)}
+.top nav{display:flex;gap:22px;margin-left:auto;font-size:15px}.top nav a{text-decoration:none;white-space:nowrap}
+@media(max-width:760px){.top nav{display:none}.top .btn{margin-left:auto}}
+.hero{background:var(--tan);color:#1b1b2f;padding:56px 0 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:end}
+.hero h1{font-size:clamp(38px,5.4vw,64px)}
+.hero p{font-size:19px;max-width:46ch;color:#3a2a1f}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.hero .btn.l{border-color:#1b1b2f}
+.hero .st{display:flex;gap:30px;flex-wrap:wrap;padding:20px 0 46px}
+.hero .st b{display:block;font-size:30px;line-height:1}.hero .st span{font-size:14px}
+.board{background:#1b1b2f;border-radius:20px 20px 0 0;padding:20px;color:#fff;box-shadow:0 -20px 50px #0002}
+.board .vid{aspect-ratio:16/9;border-radius:12px;background:#2c2c48;position:relative;overflow:hidden}
+.board .vid svg{width:100%;height:100%;display:block}
+.board .bar{height:6px;background:#ffffff26;border-radius:3px;margin:14px 0 8px}.board .bar i{display:block;height:100%;width:64%;background:var(--tan);border-radius:3px}
+.board small{color:#b3b1c8}
+.lessons{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:14px}
+.lessons li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:#ffffff0d}
+.lessons li.on{background:#ffffff26}
+@media(max-width:880px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top"><div class="wrap"><a class="logo" href="#"><i aria-hidden="true"></i>Aula Norte</a><nav aria-label="Principal"><a href="#cursos">Cursos</a><a href="#ruta">Mi ruta</a><a href="#planes">Planes</a><a href="#faq">Preguntas</a></nav><a class="btn i" href="#planes">Empieza gratis</a></div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Aprende habilidades que te dan trabajo este año</h1>
+    <p>Cursos cortos y prácticos de Excel, marketing digital, programación y finanzas, con proyectos reales y certificado verificable.</p>
+    <div class="ctas"><a class="btn" href="#cursos">Ver cursos</a><a class="btn l" href="#ruta">Arma tu ruta</a></div>
+    <div class="st"><div><b>42</b><span>cursos</span></div><div><b>18.000</b><span>estudiantes</span></div><div><b>4,8/5</b><span>calificación</span></div></div>
+  </div>
+  <div class="board" aria-label="Vista de una clase en curso">
+    <div class="vid"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#2c2c48"/><rect x="30" y="30" width="170" height="120" rx="8" fill="#fff"/><g fill="#3b3bd6"><rect x="44" y="110" width="20" height="30"/><rect x="72" y="90" width="20" height="50"/><rect x="100" y="70" width="20" height="70"/><rect x="128" y="100" width="20" height="40"/><rect x="156" y="56" width="20" height="84"/></g><rect x="44" y="44" width="90" height="10" rx="5" fill="#1b1b2f"/><circle cx="252" cy="78" r="30" fill="#ff8a3d"/><path d="M212 160c0-26 18-40 40-40s40 14 40 40z" fill="#ff8a3d"/><circle cx="160" cy="90" r="0"/></svg></div>
+    <div class="bar"><i></i></div><small>Excel para el trabajo · Lección 7 de 11 · 64 % completado</small>
+    <ul class="lessons"><li>6. Tablas dinámicas<span>✓</span></li><li class="on">7. Gráficos que convencen<span>12 min</span></li><li>8. BUSCARX paso a paso<span>15 min</span></li></ul>
+  </div>
+</div></section>
+
+<style>
+.filters{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 28px}
+.filters input,.filters select{min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;background:var(--bg);color:inherit;font:inherit}
+.chipsC{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chipsC button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:inherit;font:500 15px "Lexend";cursor:pointer}
+.chipsC button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.course{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.course .cv{aspect-ratio:16/9;display:grid;place-items:center;position:relative}
+.course .cv svg{width:56px;height:56px;color:#fff}
+.course .lv{position:absolute;left:12px;top:12px;background:#fff;color:#1b1b2f;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.course .in{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.course .meta{display:flex;gap:12px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.course .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;gap:10px}
+.course .pr{font-weight:800;font-size:19px}
+.course button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);background:none;color:inherit;font:700 14px "Lexend";cursor:pointer}
+@media(max-width:980px){.courses{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+@media(max-width:620px){.courses{grid-template-columns:1fr}}
+</style>
+<section id="cursos"><div class="wrap">
+  <h2>Catálogo de cursos</h2>
+  <div class="filters"><input id="q" type="search" placeholder="¿Qué quieres aprender?" aria-label="Buscar cursos"><select id="lvl" aria-label="Nivel"><option value="">Todos los niveles</option><option>Básico</option><option>Intermedio</option><option>Avanzado</option></select><select id="sort" aria-label="Ordenar"><option value="pop">Más populares</option><option value="short">Más cortos</option><option value="cheap">Menor precio</option></select></div>
+  <div class="chipsC" id="cats" role="group" aria-label="Categorías"></div>
+  <div class="courses" id="courses" aria-live="polite"></div>
+  <p class="soft" style="font-size:13px;margin-top:22px">Cursos, precios y calificaciones de muestra.</p>
+</div></section>
+
+<style>
+.route{background:var(--pale)}
+.route .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px}
+.goals{display:grid;gap:10px}
+.goals button{text-align:left;min-height:60px;padding:14px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:inherit;font:600 16px "Lexend";cursor:pointer}
+.goals button[aria-pressed=true]{border-color:var(--ind);box-shadow:0 0 0 2px var(--ind)}
+.path{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.path li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding-bottom:22px;position:relative}
+.path li::before{content:"";position:absolute;left:23px;top:46px;bottom:0;width:2px;background:var(--line)}
+.path li:last-child::before{display:none}
+.path b.n{width:48px;height:48px;border-radius:50%;background:var(--ind);color:#fff;display:grid;place-items:center;font-size:18px}
+.path p{margin:0;color:var(--soft);font-size:15px}
+.path .sum{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px;margin-top:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:880px){.route .wrap{grid-template-columns:1fr}}
+</style>
+<section class="route" id="ruta"><div class="wrap">
+  <div><h2>¿Cuál es tu meta?</h2><p class="soft" style="font-size:18px">Elige una y te armamos la ruta de cursos en el orden correcto.</p><div class="goals" id="goals"></div></div>
+  <div><h3 id="pathT" style="font-size:22px"></h3><ol class="path" id="path" aria-live="polite"></ol></div>
+</div></section>
+
+<style>
+.toggle{display:inline-flex;background:var(--pale);border-radius:14px;padding:4px;margin:6px 0 30px}
+.toggle button{min-height:42px;padding:0 16px;border-radius:10px;border:0;background:none;color:inherit;font:700 15px "Lexend";cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.plan{border:2px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:6px}
+.plan.pop{border-color:var(--ind)}
+.plan .pr{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.plan .pr small{font-size:15px;font-weight:500}
+.plan ul{padding-left:20px;margin:12px 0 22px;color:var(--soft)}
+.plan .btn{margin-top:auto}
+.tagp{align-self:flex-start;background:var(--ind);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+@media(max-width:900px){.plans{grid-template-columns:1fr;max-width:460px}}
+.cert{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.cert svg{width:100%;height:auto;filter:drop-shadow(0 20px 40px #0002)}
+@media(max-width:880px){.cert{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 40px 18px 0;font-weight:700;font-size:17px;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:26px;color:var(--indt)}
+details[open] summary::after{content:"−"}
+details p{color:var(--soft)}
+dialog{border:0;border-radius:22px;padding:0;width:min(760px,94vw);background:var(--bg);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:#1b1b2fcc}
+.dc{padding:28px;display:grid;gap:12px;position:relative}
+.dc .x{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;color:inherit;cursor:pointer;font-size:18px}
+.dc .acts{display:flex;gap:10px;flex-wrap:wrap}
+footer{background:#1b1b2f;color:#b3b1c8;padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section id="planes" style="background:var(--bg)"><div class="wrap">
+  <h2>Elige cómo aprender</h2>
+  <div class="toggle" role="group" aria-label="Moneda"><button aria-pressed="true" id="cCOP">COP</button><button aria-pressed="false" id="cUSD">USD</button></div>
+  <div class="plans" id="plans"></div>
+</div></section>
+<section style="background:var(--pale)"><div class="wrap cert">
+  <div><h2>Un certificado que puedes verificar</h2><p class="soft" style="font-size:18px">Cada certificado tiene un código único. Compártelo en LinkedIn o envíalo con tu hoja de vida.</p></div>
+  <svg viewBox="0 0 420 290" role="img" aria-label="Ejemplo de certificado"><rect width="420" height="290" rx="10" fill="#fff"/><rect x="14" y="14" width="392" height="262" rx="6" fill="none" stroke="#ff8a3d" stroke-width="3"/><text x="210" y="62" text-anchor="middle" font-family="Lexend" font-weight="800" font-size="13" fill="#3b3bd6">AULA NORTE CERTIFICA QUE</text><text x="210" y="110" text-anchor="middle" font-family="Lexend" font-weight="800" font-size="28" fill="#1b1b2f">Tu nombre aquí</text><text x="210" y="142" text-anchor="middle" font-family="Lexend" font-size="13" fill="#585770">completó el curso</text><text x="210" y="170" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="17" fill="#1b1b2f">Excel para el trabajo · 18 horas</text><circle cx="340" cy="226" r="28" fill="#ff8a3d"/><path d="M328 226l8 8 16-16" stroke="#fff" stroke-width="5" fill="none"/><text x="40" y="232" font-family="Lexend" font-size="11" fill="#585770">Código: AN-2026-7F3K</text></svg>
+</div></section>
+<section id="faq"><div class="wrap" style="max-width:860px">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Los cursos tienen fecha de inicio?</summary><p>No. Empiezas cuando quieras y avanzas a tu ritmo. Tienes acceso por 12 meses.</p></details>
+  <details><summary>¿Puedo pagar con PSE o en efectivo?</summary><p>Sí: tarjeta, PSE, Nequi o efectivo en puntos de pago. Se configura con tu pasarela.</p></details>
+  <details><summary>¿Qué pasa si no me gusta el curso?</summary><p>Tienes 7 días para pedir la devolución si avanzaste menos del 30 %.</p></details>
+  <details><summary>¿Ofrecen planes para empresas?</summary><p>Sí, con reportes de avance por persona y facturación electrónica.</p></details>
+</div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dT"><div class="dc"><button class="x" id="dX" aria-label="Cerrar">✕</button><span class="soft" id="dC"></span><h2 id="dT" style="font-size:30px;margin-right:50px"></h2><p id="dD" class="soft" style="margin:0"></p><div class="soft" id="dM"></div><h3>Temario</h3><div id="dS"></div><div class="acts"><a class="btn i" href="#planes" id="dBuy">Inscribirme</a></div></div></dialog>
+<footer><div class="wrap"><span>© <span id="y"></span> Aula Norte · Plantilla de academia de muestra</span><span>Términos · Privacidad · Ayuda</span></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const COP=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const RATE=4000;let cur="COP";const money=n=>cur==="USD"?"US$"+Math.round(n/RATE):COP(n);
+$("#y").textContent=new Date().getFullYear();
+const IC={Datos:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',Marketing:'<path d="M3 11l14-6v14L3 13zM17 9h3v6h-3M7 13l2 6"/>',Programación:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',Finanzas:'<circle cx="12" cy="12" r="9"/><path d="M15 9a3 3 0 0 0-3-1.5c-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2A3 3 0 0 1 9 15M12 5v2M12 17v2"/>',Diseño:'<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>'};
+const CO={Datos:"#3b3bd6",Marketing:"#e8590c",Programación:"#1b1b2f",Finanzas:"#0b8f6a",Diseño:"#c2257a"};
+const C=[
+ {id:1,t:"Excel para el trabajo",c:"Datos",l:"Básico",h:18,p:149000,pop:98,d:"Fórmulas, tablas dinámicas y gráficos para tu día a día.",s:["Primeros pasos y atajos","Fórmulas esenciales","Tablas dinámicas","Gráficos que convencen","BUSCARX paso a paso","Proyecto: informe de ventas"]},
+ {id:2,t:"Power BI desde cero",c:"Datos",l:"Intermedio",h:22,p:189000,pop:90,d:"Conecta datos y crea tableros que se actualizan solos.",s:["Modelo de datos","Power Query","DAX básico","Diseño de tableros","Publicar y compartir"]},
+ {id:3,t:"Marketing en redes sociales",c:"Marketing",l:"Básico",h:12,p:129000,pop:95,d:"Plan de contenidos, anuncios y métricas que importan.",s:["Tu cliente ideal","Calendario de contenidos","Anuncios en Meta","Métricas y ajustes"]},
+ {id:4,t:"Python para principiantes",c:"Programación",l:"Básico",h:24,p:169000,pop:92,d:"Aprende a programar automatizando tareas reales.",s:["Variables y tipos","Condiciones y ciclos","Funciones","Archivos y Excel","Proyecto: automatiza un reporte"]},
+ {id:5,t:"Desarrollo web con HTML y CSS",c:"Programación",l:"Básico",h:20,p:149000,pop:88,d:"Construye y publica tu primera página web.",s:["Estructura con HTML","Estilos con CSS","Diseño responsive","Publicar en internet"]},
+ {id:6,t:"Finanzas personales",c:"Finanzas",l:"Básico",h:8,p:89000,pop:85,d:"Presupuesto, deudas y ahorro con herramientas simples.",s:["Tu presupuesto real","Salir de deudas","Fondo de emergencia","Primeras inversiones"]},
+ {id:7,t:"Diseño en Canva para negocios",c:"Diseño",l:"Básico",h:6,p:79000,pop:80,d:"Piezas profesionales para redes sin ser diseñador.",s:["Principios de diseño","Plantillas de marca","Piezas para redes","Presentaciones"]},
+ {id:8,t:"SQL para análisis de datos",c:"Datos",l:"Intermedio",h:16,p:169000,pop:83,d:"Consulta bases de datos y responde preguntas de negocio.",s:["SELECT y filtros","Agrupar y resumir","JOIN","Subconsultas","Proyecto final"]},
+ {id:9,t:"JavaScript intermedio",c:"Programación",l:"Avanzado",h:28,p:219000,pop:78,d:"Asincronía, APIs y proyectos interactivos.",s:["Funciones avanzadas","DOM y eventos","Promesas y fetch","Proyecto: app del clima"]}];
+const CATS=["Todos",...Object.keys(CO)];let cat="Todos";
+$("#cats").innerHTML=CATS.map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join("");
+$("#cats").onclick=e=>{if(e.target.tagName!=="BUTTON")return;cat=e.target.textContent;[...$("#cats").children].forEach(b=>b.setAttribute("aria-pressed",b===e.target));grid()};
+["q","lvl","sort"].forEach(id=>$("#"+id).addEventListener("input",grid));
+function grid(){const q=$("#q").value.toLowerCase(),l=$("#lvl").value,s=$("#sort").value;
+ const r=C.filter(c=>(cat==="Todos"||c.c===cat)&&(!l||c.l===l)&&(c.t+c.d).toLowerCase().includes(q)).sort((a,b)=>s==="short"?a.h-b.h:s==="cheap"?a.p-b.p:b.pop-a.pop);
+ $("#courses").innerHTML=r.map(c=>`<article class="course"><div class="cv" style="background:${CO[c.c]}"><span class="lv">${c.l}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC[c.c]}</svg></div>
+ <div class="in"><span class="soft" style="font-size:14px">${c.c}</span><h3>${esc(c.t)}</h3><p class="soft" style="margin:0;font-size:15px">${esc(c.d)}</p><div class="meta"><span>${c.h} horas</span><span>${c.s.length} módulos</span><span>★ ${(4.4+c.pop/200).toFixed(1).replace(".",",")}</span></div>
+ <div class="row"><span class="pr">${money(c.p)}</span><button data-c="${c.id}">Ver temario</button></div></div></article>`).join("")||`<p>No encontramos cursos con esos filtros.</p>`}
+const G={"Conseguir trabajo como analista de datos":[1,8,2],"Vender más en redes sociales":[3,7],"Aprender a programar":[5,4,9],"Ordenar mis finanzas":[6,1]};
+$("#goals").innerHTML=Object.keys(G).map((g,i)=>`<button aria-pressed="${i===0}">${g}</button>`).join("");
+function path(g){const l=G[g].map(id=>C.find(c=>c.id===id)),h=l.reduce((a,c)=>a+c.h,0),p=l.reduce((a,c)=>a+c.p,0);
+ $("#pathT").textContent="Tu ruta: "+g.toLowerCase();
+ $("#path").innerHTML=l.map((c,i)=>`<li><b class="n">${i+1}</b><div><h3 style="margin:10px 0 2px">${esc(c.t)}</h3><p>${c.h} horas · ${c.l}</p></div></li>`).join("")+`<li><b class="n" style="background:var(--tan);color:#1b1b2f">✓</b><div class="sum"><span>${h} horas en total, unas ${Math.ceil(h/4)} semanas a 4 h por semana</span><b>${money(p)} o incluido en Plan Total</b></div></li>`}
+$("#goals").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$("#goals").children].forEach(x=>x.setAttribute("aria-pressed",x===b));path(b.textContent)};
+const PL=[["Curso individual",null,"Paga solo lo que necesitas",["Acceso 12 meses","Certificado del curso","Proyectos con revisión"]],["Plan Total",49000,"Todos los cursos, un precio",["Acceso a los 42 cursos","Certificados ilimitados","Rutas de aprendizaje","Clases en vivo mensuales"],1],["Empresas",null,"Para equipos de 5 o más",["Todo lo del Plan Total","Reportes por persona","Facturación electrónica","Acompañamiento"]]];
+function plans(){$("#plans").innerHTML=PL.map(p=>`<article class="plan ${p[4]?"pop":""}">${p[4]?'<span class="tagp">Recomendado</span>':""}<h3>${p[0]}</h3><span class="soft">${p[2]}</span><div class="pr">${p[1]?money(p[1])+"<small> /mes</small>":p[0]==="Empresas"?"A la medida":"desde "+money(79000)}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join("")}</ul><a class="btn ${p[4]?"i":"l"}" href="#">${p[0]==="Empresas"?"Hablar con ventas":"Empezar"}</a></article>`).join("")}
+["COP","USD"].forEach(c=>$("#c"+c).onclick=()=>{cur=c;$("#cCOP").setAttribute("aria-pressed",c==="COP");$("#cUSD").setAttribute("aria-pressed",c==="USD");plans();grid();path(document.querySelector("#goals [aria-pressed=true]").textContent)});
+const dlg=$("#dlg");
+$("#courses").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=C.find(x=>x.id===+b.dataset.c);
+ $("#dC").textContent=c.c+" · "+c.l;$("#dT").textContent=c.t;$("#dD").textContent=c.d;$("#dM").textContent=`${c.h} horas · ${c.s.length} módulos · ${money(c.p)} · certificado incluido`;
+ $("#dS").innerHTML=c.s.map((s,i)=>`<details ${i?"":"open"}><summary>Módulo ${i+1}: ${esc(s)}</summary><p>${2+i%3} lecciones en video, un ejercicio práctico y una prueba corta.</p></details>`).join("");dlg.showModal()};
+$("#dX").onclick=()=>dlg.close();$("#dBuy").onclick=()=>dlg.close();
+grid();path(Object.keys(G)[0]);plans();
+}
+</script>
+</body>
+</html>

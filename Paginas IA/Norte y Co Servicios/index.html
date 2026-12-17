@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Norte & Co. · Contabilidad y asesoría para pymes</title>
+<meta name="description" content="Plantilla corporativa para firma de servicios profesionales: servicios, cotizador en línea, proceso, calendario de vencimientos, equipo y formulario de contacto.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b1a2b'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2300a3a3'%3EN%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#5b1a2b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Norte & Co. · Contabilidad y asesoría para pymes">
+<meta property="og:description" content="Plantilla corporativa para firma de servicios profesionales: servicios, cotizador en línea, proceso, calendario de vencimientos, equipo y formulario de contacto.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140b0e);--ink:light-dark(#1d1215,#f4ecee);--soft:light-dark(#5e5054,#b9a9ad);--wine:#5b1a2b;--sand:light-dark(#efe9df,#24171b);--teal:#00a3a3;--tealt:light-dark(#007575,#38d0d0);--line:light-dark(#e2dbd2,#3a2a2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0 0 .45em;line-height:1.06;letter-spacing:-.025em;font-weight:800}
+h1{font-size:clamp(38px,5.4vw,62px)}h2{font-size:clamp(30px,3.8vw,44px)}h3{font-size:20px;font-weight:700}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+section{padding:88px 0}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px;background:var(--wine);color:#fff;border-radius:6px}
+.btn.l{background:none;border:2px solid currentColor;color:inherit}
+.lead{font-size:19px;color:var(--soft);max-width:60ch}
+.sample{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:26px;height:70px}
+.logo{font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.03em;flex:none}.logo span{color:var(--tealt)}
+.top nav{display:flex;gap:24px;margin-left:auto;font-size:15px;font-weight:500}
+.top nav a{text-decoration:none;white-space:nowrap}.top nav a:hover{color:var(--tealt)}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer}
+@media(max-width:900px){.top nav{position:fixed;inset:70px 0 auto;flex-direction:column;gap:0;background:var(--bg);padding:6px 20px 20px;border-bottom:1px solid var(--line);display:none}.top nav.open{display:flex}.top nav a{padding:14px 0;border-bottom:1px solid var(--line)}.burger{display:grid;place-items:center}.top .btn{display:none}}
+.hero{background:var(--wine);color:#fbeff2;padding:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;min-height:560px}
+.hero .lead{color:#e6c9d0}
+.hero .btn{background:var(--teal);color:#00201f}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.figs{display:grid;grid-template-columns:repeat(3,auto);gap:28px;margin-top:44px;padding-top:24px;border-top:1px solid #ffffff33}
+.figs b{display:block;font-size:34px;font-weight:800;line-height:1}.figs span{font-size:14px;color:#e6c9d0}
+.ledger{background:#fbf7f2;color:#1d1215;border-radius:4px;padding:26px;box-shadow:24px 24px 0 #00000033;transform:rotate(-1.5deg)}
+.ledger h2{font-size:16px;letter-spacing:0;display:flex;justify-content:space-between;margin:0 0 .4em}
+.ledger h2 span{color:#007575}
+.ledger div{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px dashed #d9cfc4;font-variant-numeric:tabular-nums;font-size:15px}
+.ledger .t{font-weight:800;border-bottom:3px double #1d1215;font-size:17px}
+.ledger .ok{color:#007575;font-weight:700}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:40px;padding-bottom:50px;min-height:0}.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.figs b{font-size:26px}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#">Norte<span>&amp;</span>Co.</a>
+  <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav id="nav" aria-label="Principal"><a href="#servicios">Servicios</a><a href="#cotizar">Cotizar</a><a href="#proceso">Cómo trabajamos</a><a href="#equipo">Equipo</a><a href="#contacto">Contacto</a></nav>
+  <a class="btn" href="#cotizar">Cotiza en 1 minuto</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Tus cuentas al día. Tus impuestos sin sustos.</h1>
+    <p class="lead">Llevamos la contabilidad, la nómina y los impuestos de tu pyme, y te explicamos los números en una reunión mensual de 30 minutos.</p>
+    <div class="ctas"><a class="btn" href="#cotizar">Calcular mi tarifa</a><a class="btn l" href="#contacto">Hablar con un asesor</a></div>
+    <div class="figs"><div><b>14</b><span>años de experiencia</span></div><div><b>320+</b><span>empresas atendidas</span></div><div><b>0</b><span>sanciones en 2026</span></div></div>
+  </div>
+  <div class="ledger" aria-label="Ejemplo de informe mensual">
+    <h2>Informe de noviembre <span>Listo ✓</span></h2>
+    <div><span>Ingresos</span><span>$84.200.000</span></div>
+    <div><span>Costos y gastos</span><span>$61.750.000</span></div>
+    <div><span>Nómina (12 personas)</span><span>$18.900.000</span></div>
+    <div><span>Retención en la fuente</span><span class="ok">Declarada</span></div>
+    <div><span>IVA bimestral</span><span class="ok">Al día</span></div>
+    <div class="t"><span>Utilidad del mes</span><span>$3.550.000</span></div>
+  </div>
+</div></section>
+
+<style>
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:3px solid var(--ink);margin-top:36px}
+.svc article{padding:28px 26px 28px 0;border-bottom:1px solid var(--line)}
+.svc article:not(:nth-child(3n)){border-right:1px solid var(--line);margin-right:0}
+.svc article:nth-child(3n+2),.svc article:nth-child(3n){padding-left:26px}
+.svc b{color:var(--tealt);font-size:14px;display:block;margin-bottom:8px}
+.svc p{color:var(--soft);font-size:16px;margin:0}
+@media(max-width:900px){.svc{grid-template-columns:1fr}.svc article{border-right:0!important;padding-left:0!important}}
+</style>
+<section id="servicios"><div class="wrap">
+  <h2>Lo que hacemos por tu empresa</h2>
+  <p class="lead">Elige un servicio o el paquete completo. Todo con reportes claros y un asesor que te contesta.</p>
+  <div class="svc" id="svc"></div>
+</div></section>
+
+<style>
+.quote{background:var(--sand)}
+.quote .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.qform{background:var(--bg);padding:28px;border-radius:8px;display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;margin-bottom:10px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px}
+.ops label:has(input:checked){border-color:var(--wine);background:color-mix(in srgb,var(--wine) 8%,transparent)}
+.ops input{accent-color:var(--wine);width:18px;height:18px}
+.qout{background:var(--wine);color:#fff;border-radius:8px;padding:22px;display:grid;gap:4px}
+.qout b{font-size:clamp(34px,4vw,46px);line-height:1.1}
+.qout span{color:#e6c9d0;font-size:15px}
+.cal{margin-top:30px;border-top:3px solid var(--ink)}
+.cal div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cal .d{font-weight:800;font-size:24px;line-height:1}.cal .d small{display:block;font-size:12px;font-weight:500;color:var(--soft)}
+.cal em{font-style:normal;font-size:13px;font-weight:700;color:var(--tealt);white-space:nowrap}
+@media(max-width:900px){.quote .wrap{grid-template-columns:1fr}}
+</style>
+<section class="quote" id="cotizar"><div class="wrap">
+  <div>
+    <h2>Calcula tu tarifa mensual</h2>
+    <p class="lead">Una tarifa fija, sin cobros sorpresa por cada certificado o declaración.</p>
+    <h3 style="margin-top:34px">Próximos vencimientos</h3>
+    <div class="cal" id="cal"></div>
+    <p class="sample" style="margin-top:12px">Fechas de ejemplo: los plazos reales dependen del NIT y del calendario tributario vigente.</p>
+  </div>
+  <form class="qform" id="qf">
+    <fieldset><legend>¿Qué necesitas?</legend><div class="ops" id="qsvc"></div></fieldset>
+    <fieldset><legend>Tamaño de tu empresa</legend><div class="ops" id="qsize"></div></fieldset>
+    <fieldset><legend>Documentos al mes</legend><div class="ops" id="qdocs"></div></fieldset>
+    <div class="qout" aria-live="polite"><span>Tarifa estimada</span><b id="qp">—</b><span id="qd"></span></div>
+    <a class="btn" id="qgo" href="#contacto">Quiero esta propuesta</a>
+  </form>
+</div></section>
+
+<style>
+.proc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:40px;counter-reset:p}
+.proc div{counter-increment:p;padding-top:20px;border-top:3px solid var(--wine)}
+.proc div::before{content:counter(p,decimal-leading-zero);font-weight:800;font-size:15px;color:var(--tealt);display:block;margin-bottom:8px}
+.proc p{color:var(--soft);font-size:16px}
+@media(max-width:900px){.proc{grid-template-columns:1fr 1fr}}@media(max-width:560px){.proc{grid-template-columns:1fr}}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:36px}
+.team div{background:var(--sand);padding:22px;border-radius:8px}
+.team i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--wine);color:#fff;font-style:normal;font-weight:800;margin-bottom:14px}
+.team p{margin:0;color:var(--soft);font-size:15px}
+@media(max-width:900px){.team{grid-template-columns:1fr 1fr}}@media(max-width:520px){.team{grid-template-columns:1fr}}
+</style>
+<section id="proceso"><div class="wrap">
+  <h2>Cómo trabajamos</h2>
+  <div class="proc">
+    <div><h3>Diagnóstico gratis</h3><p>Revisamos tus libros y te decimos qué está pendiente.</p></div>
+    <div><h3>Puesta al día</h3><p>Ordenamos lo atrasado y corregimos declaraciones si hace falta.</p></div>
+    <div><h3>Mes a mes</h3><p>Recibimos tus soportes por WhatsApp o correo y registramos todo.</p></div>
+    <div><h3>Reunión de 30 min</h3><p>Te explicamos tus números y lo que viene en impuestos.</p></div>
+  </div>
+</div></section>
+<section id="equipo" style="padding-top:0"><div class="wrap">
+  <h2>Quiénes te atienden</h2>
+  <div class="team" id="team"></div>
+  <p class="sample" style="margin-top:14px">Equipo, cifras y clientes de muestra: reemplázalos por los reales.</p>
+</div></section>
+
+<style>
+.contact{background:var(--ink);color:var(--bg)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px}
+.contact .lead{color:color-mix(in srgb,var(--bg) 70%,var(--ink))}
+.cf{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cf .full{grid-column:1/-1}
+.cf label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.cf input,.cf textarea,.cf select{width:100%;min-height:48px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:6px;background:transparent;color:inherit;font:16px "Inter Tight",sans-serif}
+.cf select option{color:#1d1215}
+.cf .btn{background:var(--teal);color:#00201f}
+.err{color:#ff8a9d;font-size:14px;margin-top:4px;display:block}
+.done{background:var(--teal);color:#00201f;padding:16px;border-radius:6px;font-weight:600}
+@media(max-width:900px){.contact .wrap{grid-template-columns:1fr}}@media(max-width:560px){.cf{grid-template-columns:1fr}}
+footer{padding:30px 0;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+<section class="contact" id="contacto"><div class="wrap">
+  <div><h2>Agenda tu diagnóstico gratis</h2><p class="lead">Te respondemos el mismo día hábil. También puedes escribir a contacto@tudominio.com o llamar al +57 601 000 0000.</p></div>
+  <form class="cf" id="cf" novalidate>
+    <div><label for="n">Nombre</label><input id="n" autocomplete="name" required></div>
+    <div><label for="e">Correo</label><input id="e" type="email" autocomplete="email" required></div>
+    <div><label for="c">Empresa</label><input id="c" autocomplete="organization"></div>
+    <div><label for="s">Servicio</label><select id="s"></select></div>
+    <div class="full"><label for="m">Mensaje</label><textarea id="m" rows="4"></textarea></div>
+    <div class="full"><button class="btn">Enviar solicitud</button></div>
+    <div class="full" id="cfMsg" aria-live="polite"></div>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© <span id="y"></span> Norte &amp; Co. · NIT 000.000.000-0 · Plantilla de muestra</span><span>Política de datos · Términos</span></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const COP=n=>new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+$("#y").textContent=new Date().getFullYear();
+$("#burger").onclick=()=>{const o=$("#nav").classList.toggle("open");$("#burger").setAttribute("aria-expanded",o)};
+$("#nav").onclick=e=>{if(e.target.tagName==="A"){$("#nav").classList.remove("open");$("#burger").setAttribute("aria-expanded",false)}};
+const S=[["Contabilidad","Registro mensual, estados financieros y libros al día.",650000],["Impuestos","IVA, retención, renta y medios magnéticos sin multas.",450000],["Nómina","Liquidación, seguridad social y nómina electrónica.",380000],["Revisoría fiscal","Dictamen y control para empresas obligadas.",1400000],["Asesoría financiera","Flujo de caja, costos y precios para crecer.",550000],["Constitución de empresa","SAS, RUT, cámara de comercio y facturación electrónica.",900000]];
+$("#svc").innerHTML=S.map((s,i)=>`<article><b>Desde ${COP(s[2])}${i===5?" único":"/mes"}</b><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join("");
+const sizes=[["1 a 5 personas",1],["6 a 20",1.6],["21 a 50",2.4],["Más de 50",3.5]],docs=[["Hasta 50",1],["50 a 200",1.3],["Más de 200",1.7]];
+$("#qsvc").innerHTML=S.slice(0,5).map((s,i)=>`<label><input type="checkbox" name="sv" value="${i}" ${i<2?"checked":""}>${s[0]}</label>`).join("");
+$("#qsize").innerHTML=sizes.map((s,i)=>`<label><input type="radio" name="sz" value="${i}" ${i===0?"checked":""}>${s[0]}</label>`).join("");
+$("#qdocs").innerHTML=docs.map((s,i)=>`<label><input type="radio" name="dc" value="${i}" ${i===0?"checked":""}>${s[0]}</label>`).join("");
+$("#s").innerHTML=S.map(s=>`<option>${s[0]}</option>`).join("");
+function q(){const sv=[...document.querySelectorAll("[name=sv]:checked")].map(x=>+x.value),sz=sizes[+document.querySelector("[name=sz]:checked").value],dc=docs[+document.querySelector("[name=dc]:checked").value];
+ let base=sv.reduce((a,i)=>a+S[i][2],0)*sz[1]*dc[1];if(sv.length>=3)base*=.85;base=Math.round(base/10000)*10000;
+ $("#qp").textContent=sv.length?COP(base)+" /mes":"Elige al menos un servicio";
+ $("#qd").textContent=sv.length>=3?"Incluye 15 % de descuento por paquete.":sv.length?"Agrega un tercer servicio y obtén 15 % de descuento.":"";
+ if(sv.length)$("#s").value=S[sv[0]][0]; $("#m").placeholder=sv.length?"Me interesa: "+sv.map(i=>S[i][0]).join(", ")+". Tarifa estimada "+COP(base)+"/mes.":""}
+$("#qf").addEventListener("change",q);q();
+const CAL=[["18","dic","Retención en la fuente","Noviembre"],["22","dic","IVA bimestral","Sep–Oct"],["13","ene","Retención en la fuente","Diciembre"],["20","ene","Nómina electrónica","Diciembre"]];
+$("#cal").innerHTML=CAL.map(c=>`<div><span class="d">${c[0]}<small>${c[1]}</small></span><span><b>${c[2]}</b><br><span class="sample">Periodo: ${c[3]}</span></span><em>Lo hacemos por ti</em></div>`).join("");
+$("#team").innerHTML=[["Laura Pineda","Contadora pública · socia"],["Ricardo Mejía","Especialista en impuestos"],["Paula Ardila","Nómina y seguridad social"],["Juan Esteban Cruz","Asesor financiero"]].map(t=>`<div><i aria-hidden="true">${t[0].split(" ").map(w=>w[0]).slice(0,2).join("")}</i><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join("");
+$("#cf").addEventListener("submit",e=>{e.preventDefault();document.querySelectorAll(".err").forEach(x=>x.remove());
+ const bad=[];if(!$("#n").value.trim())bad.push(["n","Escribe tu nombre."]);if(!/^\S+@\S+\.\S+$/.test($("#e").value))bad.push(["e","Escribe un correo válido."]);
+ bad.forEach(([id,t])=>$("#"+id).insertAdjacentHTML("afterend",`<span class="err">${t}</span>`));
+ if(bad.length){$("#"+bad[0][0]).focus();return}
+ $("#cfMsg").innerHTML=`<div class="done">Gracias, ${esc($("#n").value.trim())}. Recibimos tu solicitud de ${esc($("#s").value)}. (En la plantilla, conecta este formulario a tu correo o CRM.)</div>`;e.target.reset();q()});
+}
+</script>
+</body>
+</html>

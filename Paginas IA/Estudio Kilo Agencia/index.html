@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio Kilo · Agencia de marca, web y contenido</title>
+<meta name="description" content="Plantilla para agencia creativa: portafolio filtrable con casos, servicios, proceso y armador de brief para pedir cotización.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c7b8ff'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%23ff4d00'%3EE%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#c7b8ff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Estudio Kilo · Agencia de marca, web y contenido">
+<meta property="og:description" content="Plantilla para agencia creativa: portafolio filtrable con casos, servicios, proceso y armador de brief para pedir cotización.">
+<meta property="og:locale" content="es_CO">
+<link rel="canonical" href="https://www.tudominio.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=optional" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c7b8ff,#17122b);--ink:light-dark(#120d1f,#efeaff);--paper:light-dark(#f6f3ff,#221b3d);--soft:light-dark(#3d3557,#bdb3dc);--hot:#ff4d00;--line:light-dark(#120d1f,#efeaff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}p,td,li,dd,.out,.msg,.empty,.b{overflow-wrap:anywhere}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Unbounded",sans-serif;margin:0 0 .4em;line-height:1.02;letter-spacing:-.03em;font-weight:800}
+h2{font-size:clamp(32px,5vw,58px)}h3{font-size:20px;font-weight:500}
+p{margin:0 0 1em}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:90px 0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.hot{background:var(--hot);color:#140600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;height:72px;gap:16px}
+.logo{font-family:"Unbounded";font-weight:800;font-size:22px;text-decoration:none}
+.top nav{display:flex;gap:26px;font-weight:600;font-size:15px}
+.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.top nav a:not(:last-child){display:none}}
+.hero{padding:30px 0 60px}
+.hero h1{font-size:clamp(46px,10.5vw,150px);line-height:.94;letter-spacing:-.05em}
+.rot{background:var(--hot);color:#120d1f;display:inline-block;min-width:4ch;padding:0 .12em;border-radius:.12em}
+.hero .row{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-top:30px}
+.hero p{font-size:20px;max-width:40ch;color:var(--soft);margin:0}
+.ticker{border-block:2px solid var(--line);overflow:hidden;white-space:nowrap;padding:14px 0;font-family:"Unbounded";font-size:20px}
+.ticker div{display:inline-block;animation:t 26s linear infinite}
+.ticker span{margin-right:40px}.ticker span::after{content:"✺";color:var(--hot);margin-left:40px}
+@keyframes t{to{transform:translateX(-50%)}}
+</style>
+<div class="wrap"><header class="top"><a class="logo" href="#">KILO</a><nav aria-label="Principal"><a href="#trabajo">Trabajo</a><a href="#servicios">Servicios</a><a href="#brief">Cotizar</a></nav></header></div>
+<main>
+<section class="hero"><div class="wrap">
+  <h1>Hacemos marcas que se <span class="rot" id="rot">notan</span>.</h1>
+  <div class="row"><p>Estudio de diseño para marcas pequeñas con ganas de verse grandes: identidad, sitios web y contenido para redes.</p><a class="btn hot" href="#brief">Arma tu brief →</a></div>
+</div></section>
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<style>
+.paper{background:var(--paper)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 30px}
+.filters button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:none;font:600 15px "Inter";cursor:pointer;color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.works{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.work{grid-column:span 2;border:0;padding:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.work.big{grid-column:span 3}
+.work .art{aspect-ratio:4/3;border-radius:18px;overflow:hidden;display:block;transition:transform .3s}
+.work:hover .art{transform:scale(.98) rotate(-.6deg)}
+.work .art svg{width:100%;height:100%;display:block}
+.work b{font-family:"Unbounded";font-weight:500;font-size:19px;display:block;margin-top:12px}
+.work span{color:var(--soft);font-size:15px}
+@media(max-width:900px){.works{grid-template-columns:1fr 1fr}.work,.work.big{grid-column:span 1}}
+@media(max-width:560px){.works{grid-template-columns:1fr}}
+dialog{border:0;border-radius:22px;padding:0;max-width:760px;width:94vw;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#120d1fcc}
+.case .art{display:block;aspect-ratio:16/8}.case .art svg{width:100%;height:100%;display:block}
+.case div{padding:26px}
+.case dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0}
+.case dt{font-size:13px;color:var(--soft)}.case dd{margin:0;font-family:"Unbounded";font-size:22px}
+.close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:20px;cursor:pointer}
+</style>
+<section class="paper" id="trabajo"><div class="wrap">
+  <h2>Trabajo reciente</h2>
+  <div class="filters" id="filters" role="group" aria-label="Filtrar proyectos"></div>
+  <div class="works" id="works"></div>
+  <p style="font-size:13px;color:var(--soft);margin-top:20px">Proyectos y clientes de muestra.</p>
+</div></section>
+<dialog id="dlg" aria-labelledby="cT"><article class="case"><button class="close" id="close" aria-label="Cerrar">✕</button><span class="art" id="cArt"></span><div><h2 id="cT" style="font-size:clamp(26px,4vw,38px)"></h2><p id="cD"></p><dl id="cR"></dl></div></article></dialog>
+
+<style>
+.svcs{border-top:2px solid var(--line)}
+.svc{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1fr);gap:20px;padding:28px 0;border-bottom:2px solid var(--line);align-items:baseline}
+.svc i{font-style:normal;font-family:"Unbounded";color:var(--hot);font-size:18px}
+.svc h3{font-family:"Unbounded";font-weight:800;font-size:clamp(24px,3.4vw,40px);margin:0}
+.svc p{margin:0;color:var(--soft)}
+@media(max-width:760px){.svc{grid-template-columns:50px minmax(0,1fr)}.svc p{grid-column:2}}
+</style>
+<section id="servicios"><div class="wrap">
+  <h2>Qué hacemos</h2>
+  <div class="svcs">
+    <div class="svc"><i>A</i><h3>Identidad</h3><p>Nombre, logo, colores, tipografía y un manual que tu equipo sí va a usar.</p></div>
+    <div class="svc"><i>B</i><h3>Sitios web</h3><p>Webs rápidas, fáciles de editar y pensadas para vender, no solo para verse bien.</p></div>
+    <div class="svc"><i>C</i><h3>Contenido</h3><p>Fotos, video corto y plantillas para que publiques todas las semanas sin sufrir.</p></div>
+    <div class="svc"><i>D</i><h3>Empaques</h3><p>Diseño de etiqueta y caja listo para imprenta, con pruebas de color.</p></div>
+  </div>
+</div></section>
+
+<style>
+.brief{background:var(--ink);color:var(--paper)}
+.brief .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+.brief p.l{color:color-mix(in srgb,var(--paper) 70%,var(--ink));font-size:19px}
+.bf{display:grid;gap:22px}
+.bf fieldset{border:0;padding:0;margin:0}
+.bf legend{font-family:"Unbounded";font-size:16px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;border:2px solid color-mix(in srgb,var(--paper) 40%,transparent);cursor:pointer;font-weight:600;font-size:15px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label:has(input:checked){background:var(--hot);border-color:var(--hot);color:#140600}
+.chips label:has(input:focus-visible){outline:3px solid var(--paper);outline-offset:2px}
+.bf textarea{width:100%;min-height:120px;border-radius:16px;border:2px solid color-mix(in srgb,var(--paper) 40%,transparent);background:transparent;color:inherit;padding:14px;font:16px/1.5 "Inter"}
+.out{background:var(--paper);color:var(--ink);border-radius:18px;padding:20px;font-size:15px;white-space:pre-wrap}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{background:var(--paper);color:var(--ink)}
+.acts .btn.hot{background:var(--hot);color:#140600}
+@media(max-width:900px){.brief .wrap{grid-template-columns:1fr}}
+footer{padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+<section class="brief" id="brief"><div class="wrap">
+  <div><h2>Arma tu brief en un minuto</h2><p class="l">Marca lo que necesitas y te devolvemos una propuesta con precio en 48 horas.</p></div>
+  <form class="bf" id="bf">
+    <fieldset><legend>¿Qué necesitas?</legend><div class="chips" data-n="need" data-multi="1"></div></fieldset>
+    <fieldset><legend>Presupuesto aproximado</legend><div class="chips" data-n="budget"></div></fieldset>
+    <fieldset><legend>¿Para cuándo?</legend><div class="chips" data-n="when"></div></fieldset>
+    <div><label for="about" style="font-family:Unbounded;display:block;margin-bottom:10px">Cuéntanos de tu marca</label><textarea id="about" placeholder="Qué vendes, a quién y qué te gustaría cambiar."></textarea></div>
+    <div class="out" id="out" aria-live="polite"></div>
+    <div class="acts"><button type="button" class="btn hot" id="copy">Copiar brief</button><a class="btn" id="mail" href="#">Enviar por correo</a></div>
+    <p id="copied" style="margin:0" aria-live="polite"></p>
+  </form>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© <span id="y"></span> Estudio Kilo · hola@tudominio.com · Plantilla de muestra</span><span>Instagram · Behance · LinkedIn</span></div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+$("#y").textContent=new Date().getFullYear();
+const W=["notan","venden","se recuerdan","enamoran"];let wi=0;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wi=(wi+1)%W.length;$("#rot").textContent=W[wi]},2200);
+const T=["Identidad","Sitios web","Contenido","Empaques","Campañas","Fotografía"];$("#tick").innerHTML=[...T,...T].map(t=>`<span>${t}</span>`).join("");
+/* arte generativo para cada proyecto */
+function art(seed,a,b,c){let r=seed;const rnd=()=>(r=(r*9301+49297)%233280)/233280;let s=`<svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="${a}"/>`;
+ for(let i=0;i<5;i++){const x=rnd()*400,y=rnd()*300,R=40+rnd()*110;s+=i%2?`<circle cx="${x}" cy="${y}" r="${R}" fill="${i%3?b:c}"/>`:`<rect x="${x-R/2}" y="${y-R/2}" width="${R}" height="${R*.8}" rx="${R/5}" fill="${i%3?c:b}" transform="rotate(${rnd()*40-20} ${x} ${y})"/>`}
+ return s+"</svg>"}
+const P=[["Panadería Trigo Alto","Identidad",11,"#ffd84d","#120d1f","#ff4d00","Rediseñamos la marca de una panadería de barrio para su segunda sede.",[["Sedes","2"],["Ventas","+34 %"],["Semanas","6"]]],
+["Café Monte Rojo","Empaques",23,"#ff4d00","#f6f3ff","#120d1f","Línea de empaques para café de origen con una etiqueta por finca.",[["Referencias","5"],["Tiendas","40"],["Semanas","8"]]],
+["Ruta Bici Club","Sitios web",37,"#2a6bff","#c7b8ff","#ffd84d","Web de inscripciones y calendario de rodadas con pagos en línea.",[["Inscritos","1.200"],["Carga","0,9 s"],["Semanas","5"]]],
+["Óptica Clara","Contenido",41,"#f6f3ff","#ff4d00","#2a6bff","Sistema de plantillas y video corto para publicar tres veces por semana.",[["Piezas/mes","24"],["Alcance","×3"],["Meses","4"]]],
+["Hostal Mar Azul","Sitios web",53,"#0b8f8a","#f6f3ff","#ffd84d","Sitio con reservas directas para dejar de depender de las agencias.",[["Reservas directas","+41 %"],["Idiomas","2"],["Semanas","6"]]],
+["Helados Nube","Identidad",67,"#ff8fc7","#120d1f","#f6f3ff","Marca juguetona para una heladería artesanal y su carrito móvil.",[["Aplicaciones","18"],["Sabores","12"],["Semanas","4"]]],
+["Ferretería Roble","Identidad",89,"#2a6bff","#ff4d00","#f6f3ff","Nueva marca y señalética para una ferretería familiar de tres generaciones.",[["Piezas","30"],["Sedes","3"],["Semanas","7"]]],
+["Taller Fénix","Contenido",79,"#120d1f","#ff4d00","#c7b8ff","Videos de antes y después para un taller de restauración de muebles.",[["Videos","16"],["Mensajes","+60 %"],["Meses","3"]]]];
+const cats=["Todo","Identidad","Sitios web","Contenido","Empaques"];let cat="Todo";
+$("#filters").innerHTML=cats.map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join("");
+$("#filters").onclick=e=>{if(e.target.tagName!=="BUTTON")return;cat=e.target.textContent;[...$("#filters").children].forEach(b=>b.setAttribute("aria-pressed",b===e.target));works()};
+function works(){const l=P.map((p,i)=>[p,i]).filter(([p])=>cat==="Todo"||p[1]===cat);
+ $("#works").innerHTML=l.map(([p,i],k)=>`<button class="work ${cat==="Todo"&&(k===0||k===1)?"big":""}" data-i="${i}" aria-haspopup="dialog"><span class="art">${art(p[2],p[3],p[4],p[5])}</span><b>${esc(p[0])}</b><span>${p[1]}</span></button>`).join("")}
+works();
+const dlg=$("#dlg");
+$("#works").onclick=e=>{const b=e.target.closest(".work");if(!b)return;const p=P[+b.dataset.i];
+ $("#cArt").innerHTML=art(p[2],p[3],p[4],p[5]).replace('viewBox="0 0 400 300"','viewBox="0 50 400 200" preserveAspectRatio="xMidYMid slice"');$("#cT").textContent=p[0];$("#cD").textContent=p[6];
+ $("#cR").innerHTML=p[7].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("");dlg.showModal()};
+$("#close").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+const O={need:["Logo e identidad","Sitio web","Tienda online","Contenido para redes","Empaques"],budget:["Menos de $3 M","$3 – 8 M","$8 – 20 M","Más de $20 M"],when:["Este mes","En 1–2 meses","Sin prisa"]};
+document.querySelectorAll(".chips").forEach(c=>{const n=c.dataset.n,m=c.dataset.multi;c.innerHTML=O[n].map((o,i)=>`<label><input type="${m?"checkbox":"radio"}" name="${n}" value="${o}" ${i===(m?0:1)?"checked":""}>${o}</label>`).join("")});
+function brief(){const v=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value).join(", ")||"Por definir";
+ const txt=`Hola, Estudio Kilo:\nNecesito: ${v("need")}\nPresupuesto: ${v("budget")}\nPlazo: ${v("when")}\nSobre la marca: ${$("#about").value.trim()||"Por contar"}`;
+ $("#out").textContent=txt;$("#mail").href="mailto:hola@tudominio.com?subject="+encodeURIComponent("Brief para Estudio Kilo")+"&body="+encodeURIComponent(txt);return txt}
+$("#bf").addEventListener("input",brief);brief();
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(brief());$("#copied").textContent="Brief copiado. Pégalo en tu correo o WhatsApp."}catch(e){$("#copied").textContent="Selecciona el texto del recuadro y cópialo."}};
+}
+</script>
+</body>
+</html>
