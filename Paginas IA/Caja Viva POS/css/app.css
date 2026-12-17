@@ -173,3 +173,63 @@ dialog::backdrop{background:rgba(4,7,16,.6);-webkit-backdrop-filter:blur(4px);ba
   #receipt .r{display:flex;justify-content:space-between;gap:6px}
   #receipt hr{border:0;border-top:1px dashed #000;margin:6px 0}
 }
+
+/* Secciones de gestión */
+.page{display:grid;gap:16px;align-content:start;max-width:1400px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar .input{flex:1 1 220px;width:auto}
+.toolbar select.input{flex:0 1 200px}
+.toolbar .grow{flex:1}
+.panel{padding:18px}
+.panel h2{font-size:17px;font-stretch:112%;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel h2 small{font-size:13px;color:var(--soft);font-weight:500;font-stretch:100%}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px 18px}
+.kpi span{color:var(--soft);font-size:13px;display:block}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;font-stretch:118%;margin-top:4px;line-height:1.1}
+.kpi small{color:var(--faint);font-size:12.5px}
+.kpi.hot b{color:var(--rose)}.kpi.good b{color:var(--ok)}.kpi.warn b{color:var(--warn)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--soft);font-weight:600;font-size:12.5px;padding:10px 10px;border-bottom:1px solid var(--edge-2);white-space:nowrap}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--edge);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .acts{text-align:right;white-space:nowrap}
+.tbl tr.off td{opacity:.5}
+.scroll{overflow-x:auto}
+.cname{display:flex;align-items:center;gap:10px}
+.cname .sw{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:11px;color:#0b1020;flex:none}
+.cname small{display:block;color:var(--faint);font-size:12px}
+.meter{height:6px;border-radius:3px;background:var(--glass-2);width:90px;margin-top:5px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.meter.low i{background:var(--warn)}.meter.zero i{background:var(--bad)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--rose)}
+.bars{display:grid;gap:8px}
+.bars .row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.bars em{height:10px;border-radius:5px;background:var(--glass-2);display:block}
+.bars em i{display:block;height:100%;border-radius:5px;background:var(--info)}
+.hours{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:10px}
+.hours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.hours em{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--rose),#b9365a);min-height:2px;display:block}
+.hours span{font-size:11px;color:var(--faint)}
+.more{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.more a{padding:18px;display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);font-weight:600}
+.more svg{width:24px;height:24px;color:var(--rose)}
+.note{color:var(--soft);font-size:13.5px}
+.danger{border-color:rgba(255,122,138,.35)}
+.btn.bad{color:var(--bad);border-color:rgba(255,122,138,.4)}
+@media (max-width:1100px){.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .form{grid-template-columns:1fr}
+  .stack thead{display:none}
+  .stack tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--edge)}
+  .stack td{border:0;padding:2px 0}
+  .stack td[data-l]::before{content:attr(data-l) ": ";color:var(--faint);font-size:12px}
+  .stack td.r{text-align:left}
+  .stack td.acts{grid-column:1/-1;text-align:left}
+  .bars .row{grid-template-columns:80px minmax(0,1fr) auto}
+}

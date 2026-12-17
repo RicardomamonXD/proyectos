@@ -23,9 +23,10 @@
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 2800); }
   const dlg = $("#dlg");
   function openDialog(html, onReady) {
-    dlg.innerHTML = html;
+    // Cada diálogo vive en su propio contenedor: así sus eventos no se acumulan entre aperturas.
+    dlg.innerHTML = `<div class="dlg-root">${html}</div>`;
     if (!dlg.open) dlg.showModal();
-    onReady && onReady(dlg);
+    onReady && onReady(dlg.firstElementChild);
     const f = dlg.querySelector("[autofocus]") || dlg.querySelector("input,select,button");
     f && f.focus();
   }
@@ -74,7 +75,9 @@
     $$("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     $("#title").textContent = TITLES[v];
     document.title = TITLES[v] + " · Caja Viva";
-    (VIEWS[v] || VIEWS.pending)($("#view"));
+    closeDialog();
+    const el = $("#view"); el.onclick = null;
+    (VIEWS[v] || VIEWS.pending)(el);
     header();
   }
   window.addEventListener("hashchange", route);
