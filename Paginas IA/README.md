@@ -10,7 +10,7 @@ Empieza por **[Catalogo/index.html](<Catalogo/index.html>)**: muestra las 12 con
 |---|---|---|---|
 | [Nacar Clinica Dental](<Nacar Clinica Dental/>) | Salud · Clínica dental | Valoración virtual por WhatsApp, simulador de cuotas, test, antes/después, ES/EN | 99 · 100 · 100 · 100 |
 | [Pulso CRM](<Pulso CRM/>) | Panel admin · CRM con IA | Embudo movible, prospectos, asistente IA de demostración | 100 · 100 · 100 · 100 |
-| [Caja Viva POS](<Caja Viva POS/>) | Panel admin · Punto de venta | Carrito, cobro con cambio, inventario y reportes | 100 · 100 · 100 · 100 |
+| [Caja Viva POS](<Caja Viva POS/>) | **App real** · Punto de venta | App terminada que funciona sin internet: ventas, pago mixto, caja, inventario, reportes, respaldos (ver su README) | 95 · 100 · 100 · 100 |
 | [Equipo RRHH](<Equipo RRHH/>) | Panel admin · Recursos humanos | Directorio, aprobación de vacaciones, asistencia, nómina | 100 · 100 · 100 · 100 |
 | [Brujula IA](<Brujula IA/>) | Landing SaaS de IA | Demo de chat, calculadora de ahorro, precios mensual/anual | 100 · 100 · 100 · 100 |
 | [Norte y Co Servicios](<Norte y Co Servicios/>) | Corporativo · Servicios profesionales | Cotizador, calendario de vencimientos, formulario | 100 · 100 · 100 · 100 |
@@ -71,8 +71,32 @@ Paginas IA/
 │   ├── index.html
 │   └── README.md
 ├── Caja Viva POS/
+│   ├── .agent/
+│   │   ├── BRIEF.md
+│   │   ├── DECISIONS.md
+│   │   ├── LOG.md
+│   │   ├── PLAN.md
+│   │   └── QUEUE.md
+│   ├── css/
+│   │   └── app.css
+│   ├── icons/
+│   │   ├── icon-192.png
+│   │   ├── icon-512.png
+│   │   ├── icon-maskable-512.png
+│   │   └── icon.svg
+│   ├── js/
+│   │   ├── app.js
+│   │   ├── db.js
+│   │   ├── logic.js
+│   │   ├── seed.js
+│   │   └── views.js
+│   ├── tests/
+│   │   ├── e2e.py
+│   │   └── logic.test.js
 │   ├── index.html
-│   └── README.md
+│   ├── manifest.webmanifest
+│   ├── README.md
+│   └── sw.js
 ├── Catalogo/
 │   ├── capturas/
 │   │   ├── aula-norte-academia.jpg
