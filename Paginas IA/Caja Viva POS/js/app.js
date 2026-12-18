@@ -93,6 +93,28 @@
   function tick() { $("#clock").textContent = new Date().toLocaleString(S.settings ? S.settings.locale : "es-CO", { weekday: "short", hour: "2-digit", minute: "2-digit" }); }
   $("#shiftBtn").addEventListener("click", () => { location.hash = "#caja"; });
 
+  // Temas: Viva (por defecto), Oscuro y Claro. Se guardan en este navegador.
+  const THEMES = {
+    viva: { name: "Viva", note: "Oscuro con vidrio y brillo", color: "#0b1020", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>' },
+    oscuro: { name: "Oscuro", note: "Sobrio, sin brillos", color: "#0f1012", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>' },
+    claro: { name: "Claro", note: "Para locales con mucha luz", color: "#f2f3f7", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' }
+  };
+  const ORDER = ["viva", "oscuro", "claro"];
+  function getTheme() { const t = document.documentElement.getAttribute("data-theme"); return THEMES[t] ? t : "viva"; }
+  function setTheme(k, announce) {
+    if (!THEMES[k]) k = "viva";
+    if (k === "viva") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", k);
+    try { localStorage.setItem("cv-theme", k); } catch (e) { /* sin almacenamiento: el tema dura hasta recargar */ }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEMES[k].color;
+    const b = $("#themeBtn"), next = THEMES[ORDER[(ORDER.indexOf(k) + 1) % ORDER.length]];
+    if (b) { b.innerHTML = THEMES[k].icon; b.setAttribute("aria-label", `Tema ${THEMES[k].name}. Cambiar a ${next.name}`); b.title = `Tema ${THEMES[k].name} · toca para cambiar a ${next.name}`; }
+    $$('input[name="theme"]').forEach(i => { i.checked = i.value === k; });
+    if (announce) toast(`Tema ${THEMES[k].name}`);
+  }
+  $("#themeBtn").addEventListener("click", () => setTheme(ORDER[(ORDER.indexOf(getTheme()) + 1) % ORDER.length], true));
+  setTheme(getTheme());
+
+
   /* ---------- enrutador ---------- */
   const TITLES = { vender: "Vender", productos: "Productos", inventario: "Inventario", caja: "Caja", reportes: "Reportes", ajustes: "Ajustes", mas: "Más" };
   let renderToken = 0;
@@ -457,5 +479,5 @@
     else if (S.cart.length) toast("Recuperamos la venta que estabas haciendo.");
   })();
 
-  window.CVApp = { S, VIEWS, money, esc, toast, openDialog, closeDialog, header, route, loadAll, saveSettings, busy, catOf, initials, byId, printReceipt, ICON, methodIcon, qtyFmt, cleanCart, persistCart };
+  window.CVApp = { THEMES, getTheme, setTheme, S, VIEWS, money, esc, toast, openDialog, closeDialog, header, route, loadAll, saveSettings, busy, catOf, initials, byId, printReceipt, ICON, methodIcon, qtyFmt, cleanCart, persistCart };
 })();

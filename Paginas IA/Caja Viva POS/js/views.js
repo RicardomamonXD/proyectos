@@ -399,6 +399,9 @@
   V.ajustes = el => {
     const s = S.settings, b = s.business;
     el.innerHTML = `<div class="page" style="max-width:900px">
+      <section class="glass panel"><h2>Apariencia <small>Solo en este equipo</small></h2>
+        <fieldset style="border:0;padding:0;margin:0"><legend class="vh">Tema de la app</legend><div class="themes">${Object.entries(A.THEMES).map(([k, t]) => `<label><span class="mini ${k}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>${esc(t.name)}<small>${esc(t.note)}</small></span><input type="radio" name="theme" value="${k}" ${A.getTheme() === k ? "checked" : ""}></label>`).join("")}</div></fieldset>
+      </section>
       <form class="glass panel" id="fBiz" novalidate><h2>Tu negocio <small>Aparece en el recibo</small></h2><div class="form">
         <div class="field full"><label for="bN">Nombre</label><input class="input" id="bN" value="${esc(b.name)}" maxlength="60"></div>
         <div class="field"><label for="bNit">NIT o documento</label><input class="input" id="bNit" value="${esc(b.nit)}" maxlength="30"></div>
@@ -433,6 +436,7 @@
     $("#mList").oninput = e => { const k = e.target.dataset.mk; if (k) methods[k] = e.target.value; };
     $("#mList").onclick = e => { const b = e.target.closest("[data-mdel]"); if (b && Object.keys(methods).length > 1) { delete methods[b.dataset.mdel]; drawM(); } };
     $("#mAdd").onclick = () => { const v = $("#mNew").value.trim(); if (!v) return; methods["m_" + CVDB.uid()] = v; $("#mNew").value = ""; drawM(); };
+    el.querySelectorAll('input[name="theme"]').forEach(i => i.addEventListener("change", () => i.checked && A.setTheme(i.value, true)));
     $("#fBiz").onsubmit = async e => {
       e.preventDefault();
       Object.assign(S.settings.business, { name: $("#bN").value.trim() || "Mi tienda", nit: $("#bNit").value.trim(), phone: $("#bTel").value.trim(), address: $("#bAd").value.trim(), footer: $("#bFt").value.trim() });

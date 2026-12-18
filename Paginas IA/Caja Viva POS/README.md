@@ -20,7 +20,7 @@ Caja Viva es una app para vender, controlar el inventario y cuadrar la caja de c
 | **Inventario** | Existencias con alertas de stock bajo. Entradas de mercancía (actualizan el costo si se indica) y ajustes con motivo (conteo, daño, vencimiento, pérdida). Historial de movimientos. |
 | **Caja** | Apertura con base. Ingresos y retiros de efectivo. Anulación de ventas, que devuelve el stock. Cierre con efectivo esperado contra contado: dice si cuadra, falta o sobra. Historial de cierres y cierre imprimible. |
 | **Reportes** | Hoy, ayer, 7 días, el mes o las fechas que elijas: ventas, ticket promedio, utilidad estimada, IVA, ventas por hora, por método de pago y los productos más vendidos. Exporta a CSV (Excel) en dos formas: resumen por venta y detalle por producto. |
-| **Ajustes** | Datos del negocio para el recibo, prefijo del recibo, métodos de pago (agrega Nequi, Daviplata…), precios con o sin IVA, vender sin stock y tarifas de IVA. Respaldo y restauración, exportar productos y borrar todo. |
+| **Ajustes** | Tema de la app: Viva (oscuro con vidrio), Oscuro o Claro; también se cambia con el botón de la barra superior. Datos del negocio para el recibo, prefijo del recibo, métodos de pago (agrega Nequi, Daviplata…), precios con o sin IVA, vender sin stock y tarifas de IVA. Respaldo y restauración, exportar productos y borrar todo. |
 
 **Lo que la hace confiable:**
 - La venta, el stock, el movimiento de inventario y el número de recibo se guardan juntos: si algo falla, no se guarda nada.
@@ -43,7 +43,7 @@ Caja Viva es una app para vender, controlar el inventario y cuadrar la caja de c
 
 ## Personalizar
 
-- **Colores y estilo:** variables al inicio de `css/app.css`.
+- **Colores y estilo:** cada tema es un bloque de variables en `css/app.css` (`:root` para Viva, `[data-theme=oscuro]` y `[data-theme=claro]`).
 - **Valores por defecto** (país, moneda, IVA, métodos de pago) y productos de ejemplo: `js/seed.js`.
 - **Al publicar una versión nueva:** sube el número de `VERSION` en `sw.js`, para que los equipos sin internet reciban la actualización completa.
 
@@ -76,7 +76,7 @@ Caja Viva POS/
 |---|---|---|
 | Cálculos de dinero | `node --test` | 19 de 19 |
 | Uso real: venta, recarga, productos, código de barras, inventario, caja, cierre, reportes, CSV, respaldo, sin internet, atajos, celular, doble clic, dos pestañas, respaldo dañado, peso, pago mixto | Playwright (`tests/e2e.py`) | 19 de 19 |
-| Accesibilidad WCAG 2.1 AA en 28 pantallas y ventanas (computador y celular) | axe-core | 0 problemas |
+| Accesibilidad WCAG 2.1 AA en 28 pantallas y ventanas (computador y celular), en los tres temas | axe-core | 0 problemas en cada tema |
 | Calidad de la pantalla inicial | Lighthouse | Rendimiento 95, Accesibilidad 100, Buenas prácticas 100, SEO 100 |
 | Datos extremos: 519 productos, precio de $999.999.999, 9.999 unidades, nombres de 120 caracteres, HTML en nombres | Playwright | Carga en 0,6 s, búsqueda en 0,1 s, sin desbordes ni errores |
 | Revisión independiente | Revisor que no participó en la construcción | 23 hallazgos: los 5 graves y la mayoría de los demás, corregidos y con prueba |
