@@ -95,7 +95,7 @@
     if (!auth || !auth.enabled || !user || user.role === "owner") return false;
     const on = (auth.approvals || {})[action] !== false;
     if (!on) return false;
-    if (action === "discount") return (+info || 0) > (+auth.discountLimit || 10);
+    if (action === "discount") { const lim = Number(auth.discountLimit); return (+info || 0) > (Number.isFinite(lim) && auth.discountLimit !== null && auth.discountLimit !== "" ? lim : 10); }
     return true;
   }
   const DEFAULT_AUTH = { enabled: false, autoLockMinutes: 5, discountLimit: 10, approvals: { void_sale: true, discount: true, cash_out: true, close_diff: true }, recovery: null };

@@ -10,6 +10,13 @@
 
   const U = { users: [], auth: Object.assign({}, C.DEFAULT_AUTH), user: null, locked: false, sel: null, pin: "", checking: false, msg: "", bad: false, last: Date.now() };
   const lockEl = $("#lock"), appEl = $(".app"), tabEl = $(".tabbar");
+  // Avisos entre pestañas: bloquear todas a la vez y cerrar la sesión de un usuario al que le cambiaron la clave.
+  const chan = "BroadcastChannel" in window ? new BroadcastChannel("caja-viva-acceso") : null;
+  const tell = msg => { try { chan && chan.postMessage(msg); } catch (e) {} };
+  // Estructura fija: el panel cambia por dentro y el aviso para lectores de pantalla no se vuelve a crear.
+  lockEl.innerHTML = `<div class="lk-body" id="lkBody"></div><p class="vh" id="lkLive" aria-live="assertive"></p>`;
+  const lkBody = $("#lkBody"), lkLive = $("#lkLive");
+  function announce(t) { lkLive.textContent = ""; setTimeout(() => { lkLive.textContent = t; }, 60); }
 
   /* El evento "close" del diálogo llega un instante después: si ya se abrió otro, ese aviso viejo se ignora. */
   function onDlgClose(fn) { const h = () => { if (A.dlg.open) return; A.dlg.removeEventListener("close", h); fn(); }; A.dlg.addEventListener("close", h); }
@@ -47,8 +54,9 @@
     appEl.inert = v; if (tabEl) tabEl.inert = v;
     document.body.classList.toggle("locked", v);
   }
-  function lock(reason) {
+  function lock(reason, fromOtherTab) {
     if (!on()) return;
+    if (!fromOtherTab) tell({ type: "lock" });
     if (U.user && reason !== "auto") log("logout");
     U.user = null; U.sel = null; U.pin = ""; U.msg = reason === "auto" ? "La caja se bloqueó por inactividad." : ""; U.bad = false;
     A.closeDialog(); setLocked(true); applyChrome(); renderLock();
@@ -62,8 +70,18 @@
   /* ---------- pantalla de bloqueo ---------- */
   const PAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "forgot", "0", "del"];
   let countdown = null;
+  let rendering = false, again = false;
   function renderLock() {
+    // Quitar el foco antes de reemplazar el panel: un "blur" a mitad del cambio no debe volver a dibujarlo.
+    if (rendering) { again = true; return; }
+    rendering = true;
+    try { if (lkBody.contains(document.activeElement)) document.activeElement.blur(); drawLock(); }
+    finally { rendering = false; }
+    if (again) { again = false; renderLock(); }
+  }
+  function drawLock() {
     clearInterval(countdown);
+    const keepPw = $("#lkPass") ? $("#lkPass").value : "", keepFor = U._panelFor, hadFocus = document.activeElement && document.activeElement.id;
     const list = active(), sel = U.sel && byId(U.sel);
     const biz = esc(S.settings.business.name);
     const time = new Date().toLocaleString(S.settings.locale, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -73,31 +91,32 @@
       const wait = C.isLocked(sel, Date.now());
       const head = `<div class="who">${avatar(sel, "av big")}<b id="lkWho">${esc(sel.name)}</b><small>${ROLE[sel.role]}</small></div>`;
       if (wait) {
-        panel = `${head}<div class="lockbox glass" role="status"><p>Demasiados intentos. Vuelve a intentar en</p><strong class="num" id="lkWait">${fmtWait(wait)}</strong><p>${sel.role === "owner" ? "o usa tu código de recuperación." : `o pide a ${esc((owners()[0] || {}).name || "el dueño")} que te ponga un PIN nuevo.`}</p></div>
+        panel = `${head}<div class="lockbox glass"><p>Demasiados intentos. Vuelve a intentar en</p><strong class="num" id="lkWait" aria-hidden="true">${fmtWait(wait)}</strong><p>${sel.role === "owner" ? "o usa tu código de recuperación." : `o pide a ${esc((owners()[0] || {}).name || "el dueño")} que te ponga un PIN nuevo.`}</p></div>
           ${sel.role === "owner" ? `<button type="button" class="link" id="lkForgot">Usar el código de recuperación</button>` : ""}`;
         countdown = setInterval(() => { const w = C.isLocked(byId(U.sel) || {}, Date.now()); const el = $("#lkWait"); if (!w || !el) { clearInterval(countdown); renderLock(); } else el.textContent = fmtWait(w); }, 1000);
       } else if (sel.role === "owner") {
         panel = `${head}<form class="pwf" id="lkPw" novalidate><label for="lkPass">Contraseña</label>
           <div class="pw"><input class="input" id="lkPass" type="password" autocomplete="current-password" ${U.checking ? "disabled" : ""}><button type="button" class="eye" id="lkEye" aria-label="Mostrar contraseña" aria-pressed="false">${EYE}</button></div>
-          <p class="msg ${U.bad ? "bad" : ""}" id="lkMsg" role="alert">${esc(U.msg)}</p>
+          <p class="msg ${U.bad ? "bad" : ""}" id="lkMsg">${esc(U.msg)}</p>
           <button class="btn primary big" ${U.checking ? "disabled" : ""}>${U.checking ? "Verificando…" : "Entrar"}</button>
           <button type="button" class="link" id="lkForgot">¿Olvidaste tu contraseña?</button></form>`;
       } else {
         panel = `${head}<div class="dots ${U.bad ? "err" : ""}" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i class="${i < U.pin.length ? "on" : ""}"></i>`).join("")}</div>
-          <p class="msg ${U.bad ? "bad" : ""}" id="lkMsg" role="alert">${esc(U.msg || (U.checking ? "Verificando…" : "Escribe tu PIN de 4 números"))}</p>
-          <span class="vh" aria-live="polite">${U.pin.length} de 4 números</span>
+          <p class="msg ${U.bad ? "bad" : ""}" id="lkMsg">${esc(U.msg || (U.checking ? "Verificando…" : "Escribe tu PIN de 4 números"))}</p>
           <div class="pad" role="group" aria-label="Teclado del PIN">${PAD.map(k => k === "forgot" ? `<button type="button" class="t" data-k="forgot">¿Olvidaste tu PIN?</button>` : k === "del" ? `<button type="button" class="t" data-k="del" aria-label="Borrar">Borrar</button>` : `<button type="button" data-k="${k}" ${U.checking ? "disabled" : ""}>${k}</button>`).join("")}</div>`;
       }
     }
     lockEl.className = "lock" + (sel ? " has-sel" : "");
-    lockEl.innerHTML = `<div class="lk-list">
+    lkBody.innerHTML = `<div class="lk-list">
         <div class="lk-top"><b><span class="mark" aria-hidden="true">CV</span>${biz}</b><span>${esc(time)}</span></div>
         <h2 id="lkTitle">¿Quién vende?</h2><p class="sub">${U.msg && !sel ? `<span class="warnline">${esc(U.msg)}</span> ` : ""}Toca tu nombre para entrar.</p>
         <div class="users">${users}</div>
         <p class="foot">Los usuarios y sus claves se guardan solo en este equipo.</p>
       </div>
       <div class="lk-panel glass">${sel ? `<button type="button" class="back" id="lkBack">← Cambiar de usuario</button>` : ""}${panel}</div>`;
-    const f = $("#lkPass") || (sel && !C.isLocked(sel, Date.now()) && sel.role === "cashier" ? $('[data-k="1"]', lockEl) : null) || $(".user.sel", lockEl) || $(".user", lockEl);
+    U._panelFor = sel ? sel.id : null;
+    if ($("#lkPass") && keepPw && keepFor === U._panelFor) $("#lkPass").value = keepPw;   // otra pestaña guardó algo: no se borra lo escrito
+    const f = (hadFocus && keepFor === U._panelFor && document.getElementById(hadFocus)) || $("#lkPass") || (sel && !C.isLocked(sel, Date.now()) && sel.role === "cashier" ? $('[data-k="1"]', lockEl) : null) || $(".user.sel", lockEl) || $(".user", lockEl);
     f && f.focus();
   }
   const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -124,14 +143,19 @@
     if (U.checking) return;
     const sel = byId(U.sel); if (!sel || C.isLocked(sel, Date.now())) return;
     if (k === "forgot") { toast(`Pide a ${(owners()[0] || {}).name || "el dueño"} que te ponga un PIN nuevo en Ajustes.`); return; }
-    if (k === "del") { U.pin = U.pin.slice(0, -1); U.bad = false; U.msg = ""; renderLock(); $('[data-k="del"]', lockEl) && $('[data-k="del"]', lockEl).focus(); return; }
-    if (U.pin.length >= 4) return;
-    U.pin += k; U.bad = false; U.msg = "";
-    renderLock(); const b = $(`[data-k="${k}"]`, lockEl); b && b.focus();
+    if (k === "del") { U.pin = U.pin.slice(0, -1); }
+    else { if (U.pin.length >= 4) return; U.pin += k; }
+    if (U.bad || U.msg) { U.bad = false; U.msg = ""; const dots = $(".dots", lockEl); dots && dots.classList.remove("err"); const m = $("#lkMsg"); if (m) { m.className = "msg"; m.textContent = "Escribe tu PIN de 4 números"; } }
+    $$(".dots i", lockEl).forEach((i, n) => i.classList.toggle("on", n < U.pin.length));
+    announce(`${U.pin.length} de 4`);
     if (U.pin.length === 4) tryPin();
   }
   /* Comprueba una clave con las reglas de intentos y bloqueo. Devuelve true si entra. */
-  async function check(user, value) {
+  function check(user, value) {
+    // Una pestaña a la vez por usuario: así varias pestañas no se saltan el límite de intentos.
+    return navigator.locks ? navigator.locks.request("cv-auth-" + user.id, () => checkNow(user, value)) : checkNow(user, value);
+  }
+  async function checkNow(user, value) {
     const fresh = (await CVDB.get("users", user.id)) || user;   // otra pestaña pudo sumar intentos
     const now = Date.now();
     if (fresh.active === false) return { ok: false, msg: "Este usuario está desactivado." };
@@ -151,19 +175,36 @@
       U.checking = false;
       if (r.ok) return enter(r.user);
       U.pin = ""; U.bad = !r.locked; U.msg = r.msg || ""; renderLock();
-    } catch (err) { U.checking = false; U.pin = ""; U.bad = true; U.msg = err.message; renderLock(); }
+      announce(r.locked ? "Demasiados intentos. Espera unos minutos para volver a intentar." : U.msg);
+    } catch (err) { U.checking = false; U.pin = ""; U.bad = true; U.msg = err.message; renderLock(); announce(U.msg); }
   }
   async function tryPassword() {
     const sel = byId(U.sel), v = $("#lkPass").value;
-    if (!v) { U.bad = true; U.msg = "Escribe tu contraseña."; renderLock(); return; }
+    if (!v) { U.bad = true; U.msg = "Escribe tu contraseña."; renderLock(); announce(U.msg); return; }
     U.checking = true; U.msg = ""; renderLock();
     try {
       const r = await check(sel, v);
       U.checking = false;
       if (r.ok) return enter(r.user);
       U.bad = !r.locked; U.msg = r.msg || ""; renderLock();
-    } catch (err) { U.checking = false; U.bad = true; U.msg = err.message; renderLock(); }
+      announce(r.locked ? "Demasiados intentos. Espera unos minutos o usa tu código de recuperación." : U.msg);
+    } catch (err) { U.checking = false; U.bad = true; U.msg = err.message; renderLock(); announce(U.msg); }
   }
+
+  /* Intentos con su propio contador en este equipo: fallar la contraseña del dueño al autorizar
+     o el código de recuperación no bloquea la cuenta del dueño. */
+  function gate(key, verify) {
+    const run = async () => {
+      const g = Object.assign({ failedAttempts: 0, lockLevel: 0, lockedUntil: 0 }, (await CVDB.getMeta(key, null)) || {}), now = Date.now();
+      if (C.isLocked(g, now)) return { ok: false, locked: true, wait: C.isLocked(g, now) };
+      if (await verify()) { await CVDB.setMeta(key, { failedAttempts: 0, lockLevel: g.lockLevel > 0 ? g.lockLevel - 1 : 0, lockedUntil: 0 }); return { ok: true }; }
+      const r = C.afterFail(g, now), left = r.left; delete r.left; delete r.lockedMinutes;
+      await CVDB.setMeta(key, Object.assign(g, r));
+      return { ok: false, locked: !!r.lockedUntil, left };
+    };
+    return navigator.locks ? navigator.locks.request("cv-gate-" + key, run) : run();
+  }
+  const waitText = r => r.locked ? `Demasiados intentos. Espera ${Math.max(1, Math.ceil((r.wait || 60000) / 60000))} min para volver a intentar.` : r.left <= 2 ? `No es correcta. ${r.left === 1 ? "Queda 1 intento" : `Quedan ${r.left} intentos`}.` : "No es correcta. Intenta de nuevo.";
 
   /* ---------- autorización del dueño ---------- */
   function authorize(action, info, label) {
@@ -184,11 +225,10 @@
             const o = byId(list.length > 1 ? d.querySelector("#auWho").value : list[0].id), m = d.querySelector("#auMsg");
             const v = d.querySelector("#auPass").value;
             if (!v) { m.hidden = false; m.textContent = "Escribe la contraseña del dueño."; return; }
-            const prev = U.user;
-            const r = await check(o, v);
-            U.user = prev;
+            const r = await gate("authzTries", () => C.verifySecret(v, o.secret));
             if (r.ok) { finish({ ok: true, by: o.id }); A.closeDialog(); return; }
-            m.hidden = false; m.textContent = r.locked ? `Demasiados intentos con la contraseña de ${o.name}. Espera unos minutos.` : r.msg;
+            log("login_fail", null, `contraseña del dueño al autorizar: ${label}`);
+            m.hidden = false; m.textContent = r.locked ? waitText(r) : `La contraseña de ${o.name} ${waitText(r).replace(/^No es correcta\. /, "no es correcta. ")}`;
             d.querySelector("#auPass").value = ""; d.querySelector("#auPass").focus();
           });
         };
@@ -197,12 +237,38 @@
     });
   }
 
+  /* El dueño confirma con su contraseña antes de un cambio delicado (por si dejó la sesión abierta). */
+  function confirmOwner(label) {
+    if (!on() || !U.user || U.user.role !== "owner") return Promise.resolve(true);
+    const me = U.user;
+    return new Promise(resolve => {
+      let done = false; const finish = v => { if (!done) { done = true; resolve(v); } };
+      A.openDialog(`<form class="dlg" id="fCo" novalidate><h2 id="dlgTitle">Confirma que eres ${esc(me.name)}</h2>
+        <p class="note">${esc(label)} necesita tu contraseña.</p>
+        <div class="field"><label for="coPass">Tu contraseña</label><input class="input" id="coPass" type="password" autocomplete="current-password" autofocus></div>
+        <p class="note" id="coMsg" role="alert" style="color:var(--bad)" hidden></p>
+        <div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="coOk">Confirmar</button></div></form>`, d => {
+        d.querySelector("#fCo").onsubmit = e => {
+          e.preventDefault();
+          A.busy(d.querySelector("#coOk"), async () => {
+            const v = d.querySelector("#coPass").value, m = d.querySelector("#coMsg");
+            if (!v) { m.hidden = false; m.textContent = "Escribe tu contraseña."; return; }
+            const r = await gate("authzTries", async () => C.verifySecret(v, ((await CVDB.get("users", me.id)) || me).secret));
+            if (r.ok) { finish(true); A.closeDialog(); return; }
+            m.hidden = false; m.textContent = waitText(r); d.querySelector("#coPass").value = "";
+          });
+        };
+      });
+      onDlgClose(() => finish(false));
+    });
+  }
+
   /* ---------- recuperación ---------- */
   function forgot() {
     const sel = byId(U.sel);
     if (!sel || sel.role !== "owner") return;
     if (!U.auth.recovery) { toast("No hay código de recuperación guardado. Restaura un respaldo o borra los datos del navegador."); return; }
-    A.openDialog(`<form class="dlg" id="fRec" novalidate><h2 id="dlgTitle">Usar el código de recuperación</h2>
+    A.openDialog(`<form class="dlg" id="fRec" data-lockok novalidate><h2 id="dlgTitle">Usar el código de recuperación</h2>
       <p class="note">Es el código de 16 caracteres que anotaste al activar los usuarios. Después pondrás una contraseña nueva y recibirás un código nuevo.</p>
       <div class="field"><label for="rcCode">Código de recuperación</label><input class="input" id="rcCode" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" autofocus></div>
       <p class="note" id="rcMsg" role="alert" style="color:var(--bad)" hidden></p>
@@ -211,13 +277,8 @@
         e.preventDefault();
         A.busy(d.querySelector("#rcOk"), async () => {
           const m = d.querySelector("#rcMsg"), fresh = (await CVDB.get("users", sel.id)) || sel;
-          if (C.isLocked(fresh, Date.now())) { m.hidden = false; m.textContent = "Demasiados intentos. Espera a que termine el bloqueo."; return; }
-          const ok = await C.verifySecret(C.cleanCode(d.querySelector("#rcCode").value), U.auth.recovery);
-          if (!ok) {
-            const r = C.afterFail(fresh, Date.now()); delete r.left; delete r.lockedMinutes; Object.assign(fresh, r); await saveUser(fresh);
-            m.hidden = false; m.textContent = r.lockedUntil ? "Demasiados intentos. Espera a que termine el bloqueo." : "El código no coincide. Revísalo letra por letra.";
-            return;
-          }
+          const r = await gate("recoveryTries", () => C.verifySecret(C.cleanCode(d.querySelector("#rcCode").value), U.auth.recovery));
+          if (!r.ok) { m.hidden = false; m.textContent = r.locked ? waitText(r) : `El código no coincide. Revísalo letra por letra. ${waitText(r).replace(/^No es correcta\. ?/, "")}`; return; }
           passwordDialog(fresh, { recovery: true });
         });
       };
@@ -230,7 +291,7 @@
   function passwordDialog(user, opt = {}) {
     const creating = !user;
     return new Promise(resolve => {
-      A.openDialog(`<form class="dlg" id="fPw" novalidate><h2 id="dlgTitle">${creating ? "Crea la cuenta del dueño" : opt.recovery ? "Pon una contraseña nueva" : "Cambiar tu contraseña"}</h2>
+      A.openDialog(`<form class="dlg" id="fPw" ${opt.recovery ? "data-lockok" : ""} novalidate><h2 id="dlgTitle">${creating ? "Crea la cuenta del dueño" : opt.recovery ? "Pon una contraseña nueva" : "Cambiar tu contraseña"}</h2>
         ${creating ? `<p class="note">Con ella entras a todo: reportes, ajustes y usuarios. Paso 1 de 3.</p>
           <div class="field"><label for="pwName">Tu nombre</label><input class="input" id="pwName" maxlength="40" autocomplete="name" autofocus></div>` : ""}
         ${!creating && !opt.recovery ? `<div class="field"><label for="pwOld">Contraseña actual</label><input class="input" id="pwOld" type="password" autocomplete="current-password" autofocus></div>` : ""}
@@ -263,7 +324,7 @@
               if (opt.recovery) {
                 const code = await newRecovery();
                 U.user = u; log("recovery_used"); A.closeDialog();
-                await showCode(code, "Tu código nuevo", "El código anterior ya no sirve.");
+                await showCode(code, "Tu código nuevo", "El código anterior ya no sirve.", true);
                 enter(u);
               } else { log("password_changed", null, u.name); A.closeDialog(); toast("Contraseña cambiada."); renderPanelAgain(); }
               resolve(true);
@@ -299,7 +360,7 @@
             await saveUser(u); log("user_created", null, name); toast(`${name} ya puede entrar con su PIN.`);
           } else {
             const u = Object.assign((await CVDB.get("users", user.id)) || user, { secret }, C.afterSuccess(user.lastLoginAt || null)); u.lastLoginAt = user.lastLoginAt || null;
-            await saveUser(u); log("pin_changed", null, u.name); toast(`PIN de ${u.name} cambiado.`);
+            await saveUser(u); log("pin_changed", null, u.name); tell({ type: "revoke", id: u.id }); toast(`PIN de ${u.name} cambiado.`);
           }
           A.closeDialog(); renderPanelAgain();
         });
@@ -312,10 +373,10 @@
     await saveAuth();
     return code;
   }
-  function showCode(code, title, extra) {
+  function showCode(code, title, extra, lockok) {
     return new Promise(resolve => {
       const pretty = C.formatCode(code);
-      A.openDialog(`<div class="dlg"><h2 id="dlgTitle">${esc(title)}</h2>
+      A.openDialog(`<div class="dlg" ${lockok ? "data-lockok" : ""}><h2 id="dlgTitle">${esc(title)}</h2>
         <p class="note">Si olvidas tu contraseña, este código es la única forma de entrar sin borrar los datos. ${esc(extra || "")}</p>
         <div class="code" aria-label="Código: ${esc(pretty.split("").join(" "))}">${pretty.split("-").map(p => `<span>${esc(p)}</span>`).join("")}</div>
         <div class="warnbox"><b>Anótalo en papel</b> y guárdalo fuera de la caja. No se vuelve a mostrar y nadie, ni Caja Viva, puede recuperarlo.</div>
@@ -343,7 +404,9 @@
     await CVDB.batch([{ store: "users", put: owner }, { store: "meta", put: { key: "auth", value: U.auth } }]);
     await load(); U.user = byId(owner.id); log("activated", null, owner.name);
     A.closeDialog();
+    if (U.locked) return;
     await showCode(code, "Paso 2 de 3: guarda tu código de recuperación");
+    if (U.locked || !U.user) return;   // se bloqueó mientras se mostraba el código: el paso 3 queda para Ajustes
     applyChrome(); A.route();
     A.openDialog(`<div class="dlg"><h2 id="dlgTitle">Paso 3 de 3: agrega a tus cajeros</h2><p class="note">Cada cajero entra con su nombre y un PIN de 4 números. Puedes hacerlo ahora o después en Ajustes.</p>
       <div class="acts"><button type="button" class="btn ghost" data-close>Después</button><button type="button" class="btn primary" id="acAdd">Agregar cajero</button></div></div>`, d => { d.querySelector("#acAdd").onclick = () => cashierDialog(null); });
@@ -392,15 +455,16 @@
         const u = Object.assign({}, byId(tg.dataset.toggle)); const off = u.active !== false;
         if (!off && active().some(x => x.name.toLowerCase() === u.name.toLowerCase())) { toast("Ya hay un usuario activo con ese nombre."); return; }
         u.active = !off; if (u.active) Object.assign(u, C.afterSuccess(u.lastLoginAt || null), { lastLoginAt: u.lastLoginAt || null });
-        await saveUser(u); log(off ? "user_disabled" : "user_enabled", null, u.name); toast(off ? `${u.name} ya no puede entrar. Sus ventas siguen firmadas con su nombre.` : `${u.name} puede entrar otra vez.`); renderPanelAgain();
+        await saveUser(u); log(off ? "user_disabled" : "user_enabled", null, u.name); if (off) tell({ type: "revoke", id: u.id }); toast(off ? `${u.name} ya no puede entrar. Sus ventas siguen firmadas con su nombre.` : `${u.name} puede entrar otra vez.`); renderPanelAgain();
       }
     };
-    $("#sCode", el).onclick = async () => { const code = await newRecovery(); log("settings_changed", null, "código de recuperación nuevo"); await showCode(code, "Tu código nuevo", "El código anterior ya no sirve."); };
+    $("#sCode", el).onclick = async () => { if (!(await confirmOwner("Crear un código de recuperación nuevo"))) return; const code = await newRecovery(); log("settings_changed", null, "código de recuperación nuevo"); await showCode(code, "Tu código nuevo", "El código anterior ya no sirve."); };
     $("#fSec", el).onsubmit = async e => {
       e.preventDefault();
       const lim = CV.parseMoney($("#sLim", el).value);
       if (!(lim >= 0 && lim <= 100)) { toast("El límite de descuento debe estar entre 0 y 100 %."); return; }
       const en = $("#sEn", el).checked;
+      if (!(await confirmOwner("Cambiar la seguridad"))) { renderPanelAgain(); return; }
       if (!en && U.auth.enabled) {
         const ok = await new Promise(res => { A.openDialog(`<div class="dlg"><h2 id="dlgTitle">Dejar de pedir entrar</h2><p class="note">Cualquier persona que abra la app podrá ver reportes, cambiar precios y ajustes, y anular ventas. Los usuarios quedan guardados para volver a activarlo.</p><div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn bad" id="dOk">Dejar de pedir</button></div></div>`, d => { d.querySelector("#dOk").onclick = () => { res(true); A.closeDialog(); }; }); onDlgClose(() => res(false)); });
         if (!ok) { $("#sEn", el).checked = true; return; }
@@ -415,11 +479,21 @@
   }
 
   /* ---------- inactividad ---------- */
-  ["pointerdown", "keydown", "wheel", "touchstart", "input"].forEach(ev => document.addEventListener(ev, () => { U.last = Date.now(); }, { passive: true, capture: true }));
-  setInterval(() => {
-    if (!on() || U.locked || !U.user || S.saving) return;
-    if (Date.now() - U.last > (+U.auth.autoLockMinutes || 5) * 60000) { log("auto_lock"); lock("auto"); }
-  }, 10000);
+  const idle = () => on() && !U.locked && U.user && !S.saving && Date.now() - U.last > (+U.auth.autoLockMinutes || 5) * 60000;
+  function idleCheck() { if (idle()) { log("auto_lock"); lock("auto"); return true; } return false; }
+  // Tras suspender el equipo los relojes no corren: el primer toque revisa el tiempo antes de contar como uso.
+  ["pointerdown", "keydown", "wheel", "touchstart", "input"].forEach(ev => document.addEventListener(ev, e => {
+    if (idleCheck()) { if (ev !== "input" && !lockEl.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } return; }
+    U.last = Date.now();
+  }, { capture: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) idleCheck(); });
+  window.addEventListener("pageshow", idleCheck);
+  setInterval(idleCheck, 10000);
+  if (chan) chan.addEventListener("message", e => {
+    const m = e.data || {};
+    if (m.type === "lock" && on() && !U.locked) lock("other", true);
+    if (m.type === "revoke" && U.user && U.user.id === m.id && !U.locked) { lock("revoked", true); }
+  });
   $("#lockBtn").addEventListener("click", () => lock());
 
   /* ---------- inicio y sincronización ---------- */
@@ -433,7 +507,8 @@
     await load();
     if (!on()) { U.user = null; setLocked(false); applyChrome(); return; }
     const me = U.user && byId(U.user.id);
-    if (force || !me || me.active === false || me.role !== U.user.role) { U.user = null; setLocked(true); renderLock(); }
+    const changed = me && U.user.secret && me.secret && me.secret.hash !== U.user.secret.hash;
+    if (force || !me || me.active === false || me.role !== U.user.role || changed) { U.user = null; setLocked(true); renderLock(); }
     else { U.user = me; if (U.locked) renderLock(); }
     applyChrome();
   }
@@ -443,6 +518,8 @@
     init, reload, lock: () => lock(), renderPanel, authorize, log, nameOf,
     userId: () => (on() && U.user ? U.user.id : null),
     isCashier: () => !!(on() && U.user && U.user.role === "cashier"),
+    isOwner: () => !!(on() && U.user && U.user.role === "owner"),
+    confirmOwner,
     isLocked: () => U.locked,
     canView: v => !on() || (U.user ? C.canView(U.user, v) : C.CASHIER_VIEWS.includes(v)),
     needsOwner: (action, info) => C.needsOwner(U.user, U.auth, action, info),

@@ -31,6 +31,7 @@
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 3200); }
   const dlg = $("#dlg");
   function openDialog(html, onReady) {
+    if (AUTH() && AUTH().isLocked() && !/data-lockok/.test(html)) return;
     // Cada diálogo vive en su propio contenedor: así sus eventos no se acumulan entre aperturas.
     dlg.innerHTML = `<div class="dlg-root">${html}</div>`;
     if (!dlg.open) dlg.showModal();
@@ -264,9 +265,25 @@
     else { const l = S.cart.find(x => x.productId === id); if (l) l.qty = qty; }
     persistCart(); renderTicket(); renderGrid();
   }
+  /* El descuento se vuelve a revisar con el carrito actual: si ya pasa de lo autorizado, se quita. */
+  function discountGuard(silent) {
+    if (!S.discount.value) return true;
+    if (!S.cart.length) { S.discount = { type: "pct", value: 0 }; persistCart(); return true; }
+    const t = cartTotals(), share = t.gross ? t.discount / t.gross * 100 : 0;
+    const a = AUTH();
+    if (!a || !a.needsOwner("discount", share)) return true;
+    if (S.discount.authorizedBy && share <= (+S.discount.authPct || 0) + 0.01) return true;
+    S.discount = { type: "pct", value: 0 }; persistCart();
+    if (!silent) toast("Quitamos el descuento: con los cambios de la venta pasa del límite. Pídelo de nuevo al dueño.");
+    return false;
+  }
   function renderTicket() {
     if (!$("#lines")) return;
+    // Si el cursor está en una cantidad, se guarda primero (su "change" llega al perder el foco), y luego se dibuja.
+    const fe = document.activeElement; if (fe && $("#lines").contains(fe)) fe.blur();
+    if (!$("#lines")) return;
     cleanCart(true);
+    discountGuard();
     const t = cartTotals();
     const next = CV.nextNumber(S.settings.lastNumber, S.settings.receiptPrefix);
     $("#tkNum").textContent = "Recibo " + next.label;
@@ -319,7 +336,9 @@
         closeDialog();
         authorize("discount", share, `Dar un descuento de ${pct ? String(next.value).replace(".", ",") + " %" : money(next.value)}`).then(a => {
           if (!a.ok) return;
-          S.discount = Object.assign(next, a.by ? { authorizedBy: a.by } : {}); persistCart(); renderTicket();
+          // Quien autoriza queda guardado (el cajero con el dueño, o el dueño mismo) junto con el % aprobado.
+          const by = a.by || (AUTH() && AUTH().isOwner() ? who() : null);
+          S.discount = Object.assign(next, by ? { authorizedBy: by, authPct: CV.round(share, 2) } : {}); persistCart(); renderTicket();
         });
       });
     });
@@ -379,7 +398,9 @@
   }
 
   async function finishSale(pay) {
-    if (S.saving) return; S.saving = true;
+    if (S.saving) return;
+    if (!discountGuard()) { closeDialog(); renderTicket(); return; }
+    S.saving = true;
     try {
       const t = cartTotals(), now = Date.now();
       const ids = S.cart.map(l => l.productId);
@@ -446,6 +467,9 @@
     try { window.print(); } catch (e) { toast("Este navegador no permite imprimir desde aquí."); }
   }
 
+  // Lo impreso no se queda guardado: así Ctrl+P no vuelve a imprimir un cierre o recibo anterior.
+  window.addEventListener("afterprint", () => { $("#receipt").innerHTML = ""; });
+
   /* ---------- turno de caja (apertura) ---------- */
   function openShiftDialog(then) {
     openDialog(`<form class="dlg" id="fShift" novalidate><h2 id="dlgTitle">Abrir caja</h2><p style="color:var(--soft)">Escribe el efectivo con el que empiezas el turno.</p>
@@ -485,7 +509,7 @@
     const saved = await CVDB.getMeta("cart", null);
     if (saved && Array.isArray(saved.items)) {
       S.cart = saved.items.filter(l => l && typeof l.productId === "string" && +l.qty > 0).map(l => ({ productId: l.productId, qty: +l.qty }));
-      if (saved.discount && ["pct", "amt"].includes(saved.discount.type)) S.discount = Object.assign({ type: saved.discount.type, value: Math.max(0, +saved.discount.value || 0) }, typeof saved.discount.authorizedBy === "string" ? { authorizedBy: saved.discount.authorizedBy } : {});
+      if (saved.discount && ["pct", "amt"].includes(saved.discount.type)) S.discount = Object.assign({ type: saved.discount.type, value: Math.max(0, +saved.discount.value || 0) }, typeof saved.discount.authorizedBy === "string" ? { authorizedBy: saved.discount.authorizedBy, authPct: +saved.discount.authPct || 0 } : {});
       cleanCart(true);
     }
     CVDB.onChange(syncFromOtherTab);

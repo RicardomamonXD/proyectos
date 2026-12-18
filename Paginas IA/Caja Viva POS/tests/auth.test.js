@@ -67,4 +67,6 @@ test("qué acciones piden al dueño", () => {
   assert.equal(A.needsOwner({ role: "owner" }, auth, "void_sale"), false);
   assert.equal(A.needsOwner(c, Object.assign({}, auth, { approvals: { void_sale: false } }), "void_sale"), false);
   assert.equal(A.needsOwner(c, Object.assign({}, auth, { enabled: false }), "void_sale"), false);
+  assert.equal(A.needsOwner(c, Object.assign({}, auth, { discountLimit: 0 }), "discount", 5), true);   // límite 0: todo descuento pide al dueño
+  assert.equal(A.needsOwner(c, Object.assign({}, auth, { discountLimit: 0 }), "discount", 0), false);
 });

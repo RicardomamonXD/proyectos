@@ -113,6 +113,42 @@ async def main():
             await pg.click("#tkClear")
         await step("Descuento hasta 10 % libre; mayor pide la contraseña del dueño", t_discount_auth())
 
+        async def t_discount_guard():
+            # 5 aguas + 1 pan de bono, descuento en pesos menor al 10 %; quitar las aguas lo volvería 100 %
+            for _ in range(5): await pg.click('[data-add="p2"]')
+            await pg.click('[data-add="p6"]')
+            await pg.click("#tkDisc"); await pg.click('#fDisc input[value="amt"]'); await pg.fill("#dVal", "1300"); await pg.click("#fDisc button.primary")
+            await expect(pg.locator("#sums")).to_contain_text("Descuento")
+            await pg.fill('[data-qty="p2"]', "0"); await pg.dispatch_event('[data-qty="p2"]', "change"); await pg.wait_for_timeout(300)
+            await expect(pg.locator("#sums")).not_to_contain_text("−")
+            await expect(pg.locator("#toast")).to_contain_text("Quitamos el descuento")
+            # Un descuento autorizado no crece con la venta
+            await pg.click("#tkDisc"); await pg.click('#fDisc input[value="amt"]'); await pg.fill("#dVal", "1000"); await pg.click("#fDisc button.primary")
+            await pg.fill("#auPass", OWNER_PW); await pg.click("#auOk"); await pg.wait_for_timeout(600)
+            await expect(pg.locator("#sums")).to_contain_text("−")
+            await pg.click('[data-add="p9"]'); await pg.wait_for_timeout(200)
+            await expect(pg.locator("#sums")).to_contain_text("−")   # en pesos, con más productos el % baja: sigue
+            # Vaciar con «−» quita el descuento para la venta siguiente
+            for pid in ["p6", "p9"]:
+                await pg.fill(f'[data-qty="{pid}"]', "0"); await pg.dispatch_event(f'[data-qty="{pid}"]', "change"); await pg.wait_for_timeout(150)
+            d = await pg.evaluate("CVApp.S.discount.value"); assert d == 0, d
+        await step("El descuento se vuelve a revisar al cambiar la venta y se quita si pasa del límite", t_discount_guard())
+
+        async def t_owner_not_locked_by_cashier():
+            await pg.click('[data-add="p1"]'); await pg.click("#tkDisc"); await pg.fill("#dVal", "40"); await pg.click("#fDisc button.primary")
+            for i in range(5):
+                await pg.fill("#auPass", f"falsa {i}"); await pg.click("#auOk"); await pg.wait_for_timeout(250)
+            await expect(pg.locator("#auMsg")).to_contain_text("Espera")
+            await pg.click("#dlg [data-close]")
+            ana = await pg.evaluate("CVDB.all('users').then(u => u.find(x => x.role==='owner'))")
+            assert not ana.get("lockedUntil") and not ana.get("failedAttempts"), ana
+            last = await pg.evaluate("CVDB.all('audit').then(a => a.sort((x,y)=>y.date-x.date)[0])")
+            luis = await pg.evaluate("CVDB.all('users').then(u => u.find(x => x.name==='Luis').id)")
+            assert last["userId"] == luis, last
+            await pg.evaluate("CVDB.setMeta('authzTries', null)")
+            await pg.click("#tkClear")
+        await step("Fallar la contraseña del dueño al autorizar no bloquea la cuenta del dueño y queda a nombre del cajero", t_owner_not_locked_by_cashier())
+
         async def t_void_and_cash():
             await pg.goto(URL + "#caja"); await pg.wait_for_timeout(500)
             await expect(pg.locator("text=Cierres anteriores")).to_have_count(0)
@@ -125,15 +161,21 @@ async def main():
             await pg.fill("#auPass", OWNER_PW); await pg.click("#auOk"); await pg.wait_for_timeout(800)
             v = await pg.evaluate("CVDB.all('sales').then(s => s.find(x => x.status==='void'))")
             assert v and v["voidAuthorizedBy"] and v["voidedBy"], v
-            await pg.click('[data-cash="out"]')
+            await pg.click('[data-cash="out"]'); await pg.fill("#ca", "20000"); await pg.fill("#cn", "proveedor"); await pg.click("#fCash .primary")
             await expect(pg.locator("#dlgTitle")).to_have_text("Necesitas al dueño")
-            await pg.click("#dlg [data-close]")
+            await expect(pg.locator("#fAuth")).to_contain_text("20.000")
+            await pg.click("#dlg [data-close]"); await pg.wait_for_timeout(300)
+            n = await pg.evaluate("CVDB.all('cashMoves').then(m => m.length)"); assert n == 0, "retiro sin autorización"
             await pg.click('[data-cash="in"]'); await expect(pg.locator("#dlgTitle")).to_have_text("Ingreso de efectivo"); await pg.click("#dlg [data-close]")
         await step("Anular y retirar efectivo piden al dueño; cancelar no cambia nada", t_void_and_cash())
 
         async def t_close_diff():
-            await pg.click("#cClose"); await pg.fill("#cc", "1"); await pg.dispatch_event("#cc", "input"); await pg.click("#ccOk")
+            await expect(pg.locator("text=Efectivo esperado")).to_have_count(0)
+            await pg.click("#cClose")
+            await expect(pg.locator("#fClose .due")).to_have_count(0); await expect(pg.locator("#cd")).to_be_hidden()
+            await pg.fill("#cc", "1"); await pg.dispatch_event("#cc", "input"); await pg.click("#ccOk")
             await expect(pg.locator("#dlgTitle")).to_have_text("Necesitas al dueño")
+            await expect(pg.locator("#fAuth")).not_to_contain_text("$")
             await pg.fill("#auPass", OWNER_PW); await pg.click("#auOk")
             await expect(pg.locator("#dlgTitle")).to_have_text("Caja cerrada", timeout=10000)
             s = await pg.evaluate("CVDB.all('shifts').then(s => s.find(x => x.closedAt))")
@@ -198,6 +240,13 @@ async def main():
             await expect(pg.locator(".warnline")).to_contain_text("inactividad")
         await step("Se bloquea sola tras 5 minutos sin uso", t_autolock())
 
+        async def t_wake_touch():
+            await login_owner(pg, pw="piña colada en la playa"); await expect(pg.locator("#lock")).to_be_hidden(timeout=10000)
+            await pg.evaluate("CVAuth._state.last = Date.now() - 60*60000")
+            await pg.mouse.click(700, 500)
+            await expect(pg.locator("#lock")).to_be_visible(timeout=2000)
+        await step("Tras suspender el equipo, el primer toque bloquea en vez de reiniciar el reloj", t_wake_touch())
+
         async def t_reload_locks():
             await login_owner(pg, pw="piña colada en la playa"); await expect(pg.locator("#lock")).to_be_hidden(timeout=10000)
             await pg.reload(wait_until="networkidle"); await pg.wait_for_timeout(500)
@@ -224,6 +273,9 @@ async def main():
         async def t_turn_off():
             await login_owner(pg, pw="piña colada en la playa"); await expect(pg.locator("#lock")).to_be_hidden(timeout=10000)
             await pg.goto(URL + "#ajustes"); await pg.uncheck("#sEn"); await pg.click("#fSec button.primary")
+            await expect(pg.locator("#dlgTitle")).to_contain_text("Confirma que eres Ana")
+            await pg.fill("#coPass", "clave falsa"); await pg.click("#coOk"); await expect(pg.locator("#coMsg")).to_be_visible()
+            await pg.fill("#coPass", "piña colada en la playa"); await pg.click("#coOk")
             await pg.click("#dOk"); await pg.wait_for_timeout(500)
             await expect(pg.locator("#lockBtn")).to_be_hidden()
             await pg.reload(wait_until="networkidle"); await pg.wait_for_timeout(400)
@@ -232,7 +284,19 @@ async def main():
             await expect(pg.locator("#lock")).to_be_visible(timeout=10000)
         await step("El dueño puede dejar de pedir entrar y volver a activarlo", t_turn_off())
 
-        await step("Sin errores en la consola (computador)", asyncio.sleep(0) if not errors else asyncio.sleep(0, result=(_ for _ in ()).throw(AssertionError(errors))))
+        async def t_tabs():
+            await login_owner(pg, pw="piña colada en la playa"); await expect(pg.locator("#lock")).to_be_hidden(timeout=10000)
+            p2 = await ctx.new_page(); await p2.goto(URL, wait_until="networkidle"); await p2.wait_for_timeout(400)
+            await p2.click('#lock .user:has-text("Ana")'); await p2.fill("#lkPass", "piña colada en la playa"); await p2.click("#lkPw button.primary")
+            await expect(p2.locator("#lock")).to_be_hidden(timeout=10000)
+            await p2.click("#lockBtn")
+            await expect(pg.locator("#lock")).to_be_visible(timeout=3000)
+            await p2.close()
+        await step("Bloquear en una pestaña bloquea todas las pestañas abiertas", t_tabs())
+
+        async def t_noerr():
+            assert not errors, errors
+        await step("Sin errores en la consola (computador)", t_noerr())
 
         # Celular: cajero, tabbar reducida
         m = await b.new_context(viewport={"width": 390, "height": 844}); mp = await m.new_page(); merr = []

@@ -250,7 +250,7 @@
       el.innerHTML = `<div class="page">
         <div class="kpis">
           <div class="glass kpi hot"><span>Ventas del turno</span><b class="num">${money(r.sales)}</b><small>${plural(r.count, "venta", "ventas")}${r.voided ? ` · ${plural(r.voided, "anulada", "anuladas")}` : ""}</small></div>
-          <div class="glass kpi"><span>Efectivo esperado en caja</span><b class="num">${money(r.expectedCash)}</b><small>Base ${money(S.shift.openingCash)}</small></div>
+          ${isCashier() ? `<div class="glass kpi"><span>Efectivo en caja</span><b>Se cuenta al cerrar</b><small>Base ${money(S.shift.openingCash)}</small></div>` : `<div class="glass kpi"><span>Efectivo esperado en caja</span><b class="num">${money(r.expectedCash)}</b><small>Base ${money(S.shift.openingCash)}</small></div>`}
           <div class="glass kpi"><span>Sin efectivo</span><b class="num">${money(Object.entries(r.byMethod).filter(([k]) => k !== "cash").reduce((a, [, v]) => a + v, 0))}</b><small>${esc(Object.entries(r.byMethod).filter(([k]) => k !== "cash").map(([k, v]) => `${methodName(k)} ${money(v)}`).join(" · ") || "Tarjeta, transferencia y otros")}</small></div>
           <div class="glass kpi"><span>Ingresos y retiros</span><b class="num">${money(r.cashIn - r.cashOut)}</b><small>+${money(r.cashIn)} · −${money(r.cashOut)}</small></div>
         </div>
@@ -272,8 +272,6 @@
   };
 
   async function cashDialog(kind) {
-    let auth = { ok: true, by: null };
-    if (kind === "out") { auth = await A.authorize("cash_out", null, "Hacer un retiro de efectivo"); if (!auth.ok) return; }
     A.openDialog(`<form class="dlg" id="fCash" novalidate><h2 id="dlgTitle">${kind === "in" ? "Ingreso de efectivo" : "Retiro de efectivo"}</h2>
       <div class="field"><label for="ca">Valor</label><input class="input num" id="ca" inputmode="numeric" autofocus></div>
       <div class="field"><label for="cn">Motivo</label><input class="input" id="cn" maxlength="80" placeholder="${kind === "in" ? "Ej.: más sencillo para el cambio" : "Ej.: pago a proveedor"}"></div>
@@ -283,7 +281,14 @@
       const save = async () => {
         const v = n0(d.querySelector("#ca").value);
         if (!(v > 0)) { const x = d.querySelector("#cErr"); x.hidden = false; x.textContent = "Escribe un valor mayor que cero."; return; }
-        const mv = { id: CVDB.uid(), shiftId: S.shift.id, date: Date.now(), type: kind, amount: v, note: d.querySelector("#cn").value.trim(), userId: A.who(), authorizedBy: auth.by || null };
+        const note = d.querySelector("#cn").value.trim();
+        let auth = { ok: true, by: null };
+        if (kind === "out" && AU() && AU().needsOwner("cash_out")) {
+          A.closeDialog();
+          auth = await A.authorize("cash_out", v, `Retirar ${money(v)} de la caja${note ? ` (${note})` : ""}`);
+          if (!auth.ok) return;
+        }
+        const mv = { id: CVDB.uid(), shiftId: S.shift.id, date: Date.now(), type: kind, amount: v, note, userId: A.who(), authorizedBy: auth.by || null };
         await CVDB.put("cashMoves", mv);
         if (kind === "out") log("cash_out", money(v), mv.note, auth.by);
         A.closeDialog(); A.route(); toast(`${kind === "in" ? "Ingreso" : "Retiro"} de ${money(v)} registrado.`);
@@ -310,11 +315,12 @@
   }
 
   function closeShiftDialog(r) {
+    const blind = isCashier();
     A.openDialog(`<form class="dlg" id="fClose" novalidate><h2 id="dlgTitle">Cerrar caja</h2>
-      <div class="due"><span>Efectivo esperado</span><strong class="num">${money(r.expectedCash)}</strong></div>
-      <p class="note">Base ${money(S.shift.openingCash)} + ventas en efectivo ${money(r.byMethod.cash || 0)} + ingresos ${money(r.cashIn)} − retiros ${money(r.cashOut)}.</p>
+      ${blind ? `<p class="note">Cuenta todo el efectivo que hay en la caja, incluida la base, y escribe el total. La app te dice al final si cuadra.</p>` : `<div class="due"><span>Efectivo esperado</span><strong class="num">${money(r.expectedCash)}</strong></div>
+      <p class="note">Base ${money(S.shift.openingCash)} + ventas en efectivo ${money(r.byMethod.cash || 0)} + ingresos ${money(r.cashIn)} − retiros ${money(r.cashOut)}.</p>`}
       <div class="field"><label for="cc">Efectivo contado en caja</label><input class="input num" id="cc" inputmode="numeric" autofocus></div>
-      <div class="change" id="cd" aria-live="polite"><span>Diferencia</span><strong class="num">—</strong></div>
+      <div class="change" id="cd" aria-live="polite" ${blind ? "hidden" : ""}><span>Diferencia</span><strong class="num">—</strong></div>
       <div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="ccOk" disabled>Cerrar caja</button></div></form>`, d => {
       const inp = d.querySelector("#cc");
       inp.oninput = () => {
@@ -327,16 +333,19 @@
       const close = async () => {
         if (inp.value.trim() === "") return;
         if (n0(inp.value) < 0) { d.querySelector("#cd").innerHTML = "<span>El efectivo contado no puede ser negativo.</span><strong></strong>"; return; }
-        const counted = n0(inp.value), diff = counted - r.expectedCash;
+        const counted = n0(inp.value);
+        const cur = await CVDB.get("shifts", S.shift.id);
+        if (!cur || cur.closedAt) { toast("Esta caja ya se cerró en otra pestaña."); await A.loadAll(); A.closeDialog(); A.route(); return; }
+        // Se recalcula con datos frescos: otra pestaña pudo vender o mover efectivo mientras se contaba.
+        const fresh = CV.shiftSummary(cur, await CVDB.all("sales"), await CVDB.all("cashMoves")), diff = counted - fresh.expectedCash;
         let auth = { ok: true, by: null };
         if (diff !== 0 && AU() && AU().needsOwner("close_diff")) {
           A.closeDialog();
-          auth = await A.authorize("close_diff", Math.abs(diff), `Cerrar la caja con ${diff < 0 ? "un faltante" : "un sobrante"} de ${money(Math.abs(diff))}`);
-          if (!auth.ok) return;
+          // Al cajero no se le dice cuánto falta o sobra antes de autorizar: así no puede ajustar el conteo.
+          auth = await A.authorize("close_diff", Math.abs(diff), blind ? "Cerrar la caja con un conteo que no cuadra" : `Cerrar la caja con ${diff < 0 ? "un faltante" : "un sobrante"} de ${money(Math.abs(diff))}`);
+          if (!auth.ok) { if (blind) toast("La caja sigue abierta. Vuelve a contar o llama al dueño."); return; }
         }
-        const cur = await CVDB.get("shifts", S.shift.id);
-        if (!cur || cur.closedAt) { toast("Esta caja ya se cerró en otra pestaña."); await A.loadAll(); A.closeDialog(); A.route(); return; }
-        const s = Object.assign({}, S.shift, { closedAt: Date.now(), countedCash: counted, closedBy: A.who(), closeAuthorizedBy: auth.by || null });
+        const s = Object.assign({}, cur, { closedAt: Date.now(), countedCash: counted, closedBy: A.who(), closeAuthorizedBy: auth.by || null });
         await CVDB.put("shifts", s); log("close_shift", null, diff ? `diferencia ${money(diff)}` : "cuadró", auth.by); S.shift = null; A.closeDialog(); A.route();
         const sales = await CVDB.all("sales"), cm = await CVDB.all("cashMoves"), sum = CV.shiftSummary(s, sales, cm);
         A.openDialog(`<div class="dlg"><h2 id="dlgTitle">Caja cerrada</h2><div class="change ${sum.difference === 0 ? "good" : "bad"}"><span>${sum.difference === 0 ? "Cuadró exacto" : sum.difference < 0 ? "Faltó" : "Sobró"}</span><strong class="num">${money(Math.abs(sum.difference))}</strong></div>
@@ -482,6 +491,7 @@
         if (!json || json.app !== "caja-viva" || !json.data) throw new Error("El archivo no es un respaldo de Caja Viva.");
         CVDB.validate(json);   // revisa todo el archivo antes de preguntar y de tocar los datos
         if (!(await confirmDialog("Restaurar respaldo", `Se reemplazarán <b>todos</b> los datos actuales por los del archivo ${esc(f.name)}.`, "Restaurar", true))) return;
+        if (AU() && !(await AU().confirmOwner("Restaurar un respaldo"))) return;
         // Por si acaso, primero se descarga una copia de los datos actuales.
         download(`caja-viva-antes-de-restaurar-${stamp()}.json`, JSON.stringify(await CVDB.exportAll()), "application/json");
         await CVDB.importAll(json); S.cart = []; await A.loadAll(); AU() && await AU().reload(true); A.route(); toast("Respaldo restaurado. Guardamos una copia de lo anterior.");
@@ -506,6 +516,7 @@
         d.querySelector("#wTxt").oninput = e => { d.querySelector("#wOk").disabled = e.target.value.trim().toUpperCase() !== "BORRAR"; };
         d.querySelector("#fWipe").onsubmit = async e => {
           e.preventDefault(); if (d.querySelector("#wOk").disabled) return;
+          if (AU() && !(await AU().confirmOwner("Borrar todos los datos"))) return;
           await CVDB.wipe(); await CVDB.setMeta("initialized", true); await CVDB.setMeta("settings", CV_DEFAULTS);
           S.cart = []; A.persistCart(); await A.loadAll(); AU() && await AU().reload(true); A.closeDialog(); location.hash = "#vender"; A.route(); toast("Datos borrados. Empiezas de cero.");
         };

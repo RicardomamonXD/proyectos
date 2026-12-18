@@ -38,19 +38,21 @@ El acceso es opcional. Mientras no lo actives, la app abre directo, como siempre
   3. Agregar a los cajeros, cada uno con un PIN de 4 números.
 - **Cómo se entra:** la app muestra «¿Quién vende?». El dueño toca su nombre y escribe su contraseña. El cajero toca su nombre y escribe su PIN, y la app entra sola al completar los números.
 - **Qué hace el cajero:** vende, cobra, imprime recibos, abre la caja, registra ingresos de efectivo y cierra la caja.
-- **Lo que el cajero no ve ni toca:** Productos, Inventario, Reportes, Ajustes, Usuarios y respaldos. Tampoco ve los cierres de días anteriores.
+- **Cierre a ciegas:** al cerrar, el cajero cuenta y escribe el efectivo sin ver cuánto debería haber. Si no cuadra, necesita al dueño.
+- **Lo que el cajero no ve ni toca:** Productos, Inventario, Reportes, Ajustes, Usuarios y respaldos. Tampoco ve los cierres de días anteriores ni el efectivo esperado.
 - **Acciones que piden la contraseña del dueño** en el mismo equipo, sin cerrar la sesión del cajero:
   - anular una venta;
   - un descuento mayor al límite (10 %, se puede cambiar);
   - un retiro de efectivo;
   - cerrar la caja con faltante o sobrante.
 
-  El dueño elige cuáles.
+  El dueño elige cuáles. Si la venta cambia después de un descuento, la app lo revisa otra vez y lo quita si ya pasa del límite.
+- **Cambios delicados:** el dueño vuelve a escribir su contraseña para cambiar la seguridad, apagar el acceso, crear un código de recuperación nuevo, restaurar un respaldo o borrar los datos.
 - **Bloqueos:**
-  - Con el candado de la barra superior, para el cambio de turno.
+  - Con el candado de la barra superior, para el cambio de turno. Bloquea todas las pestañas abiertas.
   - Sola, después de 1, 5, 15 o 30 minutos sin uso.
   - Al recargar la página.
-  - Por intentos: 5 claves incorrectas bloquean a esa persona 1 minuto, y cada nuevo bloqueo dura el doble, hasta 15 minutos.
+  - Por intentos: 5 claves incorrectas bloquean a esa persona 1 minuto, y cada nuevo bloqueo dura el doble, hasta 15 minutos. Los intentos fallidos de autorización tienen su propio contador, así que un cajero no puede dejar bloqueado al dueño.
 - **Firma:** cada venta, anulación, movimiento de efectivo o inventario y cierre guarda quién lo hizo y quién lo autorizó. Ajustes › Usuarios muestra la actividad reciente.
 - **Qué protege y qué no:** las claves se guardan protegidas (PBKDF2-SHA256), nunca tal cual. Es una protección de mostrador: evita que un cajero entre como dueño o cambie precios. Pero quien tenga el equipo y sepa usar las herramientas del navegador podría leer o borrar los datos, porque la base local no está cifrada. Los respaldos incluyen los usuarios con sus claves protegidas.
 
@@ -95,7 +97,7 @@ Caja Viva POS/
 │   ├── logic.test.js        19 pruebas de cálculo (node --test tests/logic.test.js)
 │   ├── auth.test.js         9 pruebas de claves, bloqueos y permisos (node --test tests/auth.test.js)
 │   ├── e2e.py               19 pruebas de uso real en navegador (python3 tests/e2e.py)
-│   └── e2e_acceso.py        18 pruebas del acceso en navegador (python3 tests/e2e_acceso.py)
+│   └── e2e_acceso.py        22 pruebas del acceso en navegador (python3 tests/e2e_acceso.py)
 ├── diseno-login/            diseño del login: maqueta, base de datos y fase en la nube
 ├── .agent/                  notas de trabajo del proyecto (brief, plan, decisiones)
 └── README.md
@@ -107,12 +109,13 @@ Caja Viva POS/
 |---|---|---|
 | Cálculos de dinero | `node --test` | 19 de 19 |
 | Claves, intentos, bloqueos y permisos | `node --test` | 9 de 9 |
-| Acceso en el navegador: activación, cajero con PIN, secciones bloqueadas también por dirección, firmas, descuento/anulación/retiro/cierre con autorización, 5 intentos, PIN nuevo, desactivar, recuperación, inactividad, recarga, respaldos, apagar y encender, celular | Playwright (`tests/e2e_acceso.py`) | 18 de 18 |
+| Acceso en el navegador: activación, cajero con PIN, secciones bloqueadas también por dirección, firmas, descuento/anulación/retiro/cierre con autorización, 5 intentos, PIN nuevo, desactivar, recuperación, inactividad, recarga, respaldos, apagar y encender, celular, descuento que cambia con la venta, varias pestañas, equipo que sale de suspensión | Playwright (`tests/e2e_acceso.py`) | 22 de 22 |
 | Accesibilidad de las pantallas de acceso (54 pantallas y ventanas, computador y celular, tres temas) | axe-core | 0 problemas |
 | Uso real: venta, recarga, productos, código de barras, inventario, caja, cierre, reportes, CSV, respaldo, sin internet, atajos, celular, doble clic, dos pestañas, respaldo dañado, peso, pago mixto | Playwright (`tests/e2e.py`) | 19 de 19 |
 | Accesibilidad WCAG 2.1 AA en 28 pantallas y ventanas (computador y celular), en los tres temas | axe-core | 0 problemas en cada tema |
 | Calidad de la pantalla inicial | Lighthouse | Rendimiento 95, Accesibilidad 100, Buenas prácticas 100, SEO 100 |
 | Datos extremos: 519 productos, precio de $999.999.999, 9.999 unidades, nombres de 120 caracteres, HTML en nombres | Playwright | Carga en 0,6 s, búsqueda en 0,1 s, sin desbordes ni errores |
 | Revisión independiente | Revisor que no participó en la construcción | 23 hallazgos: los 5 graves y la mayoría de los demás, corregidos y con prueba |
+| Revisión independiente del acceso | Revisor que no participó en la construcción | 16 hallazgos (1 grave: descuento que se agrandaba al quitar productos); 15 corregidos con prueba, 1 sin cambios porque ya estaba bien (barra del celular) |
 
 **No verificado:** impresoras térmicas reales, lectores de código de barras físicos, iPhone y Android físicos, Safari.
