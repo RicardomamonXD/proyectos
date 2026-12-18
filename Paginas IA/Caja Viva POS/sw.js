@@ -2,8 +2,8 @@
    La app completa se guarda junta bajo VERSION. Al publicar cambios, sube VERSION:
    el navegador descarga la nueva versión entera y solo entonces reemplaza la anterior,
    así nunca se mezclan archivos de versiones distintas. */
-const VERSION = "caja-viva-v2";
-const SHELL = ["./", "index.html", "css/app.css", "js/logic.js", "js/db.js", "js/seed.js", "js/app.js", "js/views.js",
+const VERSION = "caja-viva-v4";
+const SHELL = ["./", "index.html", "css/app.css", "js/logic.js", "js/db.js", "js/seed.js", "js/app.js", "js/views.js", "js/auth-core.js", "js/auth.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 const FONTS = "caja-viva-fuentes";
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

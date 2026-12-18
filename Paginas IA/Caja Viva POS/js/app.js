@@ -22,11 +22,16 @@
     mixed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>'
   };
   const methodIcon = k => ICON[k] || ICON.other;
+  /* Acceso (js/auth.js). Sin usuarios activados, todo funciona como antes. */
+  const AUTH = () => window.CVAuth || null;
+  const who = () => (AUTH() ? AUTH().userId() : null);
+  const authorize = (action, info, label) => AUTH() ? AUTH().authorize(action, info, label) : Promise.resolve({ ok: true, by: null });
 
   /* ---------- utilidades de interfaz ---------- */
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 3200); }
   const dlg = $("#dlg");
   function openDialog(html, onReady) {
+    if (AUTH() && AUTH().isLocked() && !/data-lockok/.test(html)) return;
     // Cada diálogo vive en su propio contenedor: así sus eventos no se acumulan entre aperturas.
     dlg.innerHTML = `<div class="dlg-root">${html}</div>`;
     if (!dlg.open) dlg.showModal();
@@ -93,12 +98,38 @@
   function tick() { $("#clock").textContent = new Date().toLocaleString(S.settings ? S.settings.locale : "es-CO", { weekday: "short", hour: "2-digit", minute: "2-digit" }); }
   $("#shiftBtn").addEventListener("click", () => { location.hash = "#caja"; });
 
+  // Temas: Viva (por defecto), Oscuro y Claro. Se guardan en este navegador.
+  const THEMES = {
+    viva: { name: "Viva", note: "Oscuro con vidrio y brillo", color: "#0b1020", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>' },
+    oscuro: { name: "Oscuro", note: "Sobrio, sin brillos", color: "#0f1012", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>' },
+    claro: { name: "Claro", note: "Para locales con mucha luz", color: "#f2f3f7", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' }
+  };
+  const ORDER = ["viva", "oscuro", "claro"];
+  function getTheme() { const t = document.documentElement.getAttribute("data-theme"); return THEMES[t] ? t : "viva"; }
+  function setTheme(k, announce) {
+    if (!THEMES[k]) k = "viva";
+    if (k === "viva") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", k);
+    try { localStorage.setItem("cv-theme", k); } catch (e) { /* sin almacenamiento: el tema dura hasta recargar */ }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEMES[k].color;
+    const b = $("#themeBtn"), next = THEMES[ORDER[(ORDER.indexOf(k) + 1) % ORDER.length]];
+    if (b) { b.innerHTML = THEMES[k].icon; b.setAttribute("aria-label", `Tema ${THEMES[k].name}. Cambiar a ${next.name}`); b.title = `Tema ${THEMES[k].name} · toca para cambiar a ${next.name}`; }
+    $$('input[name="theme"]').forEach(i => { i.checked = i.value === k; });
+    if (announce) toast(`Tema ${THEMES[k].name}`);
+  }
+  $("#themeBtn").addEventListener("click", () => setTheme(ORDER[(ORDER.indexOf(getTheme()) + 1) % ORDER.length], true));
+  setTheme(getTheme());
+
+
   /* ---------- enrutador ---------- */
   const TITLES = { vender: "Vender", productos: "Productos", inventario: "Inventario", caja: "Caja", reportes: "Reportes", ajustes: "Ajustes", mas: "Más" };
   let renderToken = 0;
   function route() {
     let v = location.hash.slice(1) || "vender";
     if (!TITLES[v]) v = "vender";
+    if (AUTH() && !AUTH().canView(v)) {
+      if (!AUTH().isLocked()) toast(`${TITLES[v]} solo lo ve el dueño.`);
+      v = "vender"; history.replaceState(null, "", "#vender");
+    }
     S.view = v;
     closeDialog();
     $$("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -117,7 +148,7 @@
   let syncPending = false;
   async function syncFromOtherTab() {
     if (dlg.open || S.saving) { syncPending = true; return; }
-    await loadAll(); cleanCart(); route();
+    await loadAll(); AUTH() && await AUTH().reload(); cleanCart(); route();
   }
   dlg.addEventListener("close", () => { if (syncPending) { syncPending = false; setTimeout(syncFromOtherTab, 0); } });
 
@@ -234,9 +265,25 @@
     else { const l = S.cart.find(x => x.productId === id); if (l) l.qty = qty; }
     persistCart(); renderTicket(); renderGrid();
   }
+  /* El descuento se vuelve a revisar con el carrito actual: si ya pasa de lo autorizado, se quita. */
+  function discountGuard(silent) {
+    if (!S.discount.value) return true;
+    if (!S.cart.length) { S.discount = { type: "pct", value: 0 }; persistCart(); return true; }
+    const t = cartTotals(), share = t.gross ? t.discount / t.gross * 100 : 0;
+    const a = AUTH();
+    if (!a || !a.needsOwner("discount", share)) return true;
+    if (S.discount.authorizedBy && share <= (+S.discount.authPct || 0) + 0.01) return true;
+    S.discount = { type: "pct", value: 0 }; persistCart();
+    if (!silent) toast("Quitamos el descuento: con los cambios de la venta pasa del límite. Pídelo de nuevo al dueño.");
+    return false;
+  }
   function renderTicket() {
     if (!$("#lines")) return;
+    // Si el cursor está en una cantidad, se guarda primero (su "change" llega al perder el foco), y luego se dibuja.
+    const fe = document.activeElement; if (fe && $("#lines").contains(fe)) fe.blur();
+    if (!$("#lines")) return;
     cleanCart(true);
+    discountGuard();
     const t = cartTotals();
     const next = CV.nextNumber(S.settings.lastNumber, S.settings.receiptPrefix);
     $("#tkNum").textContent = "Recibo " + next.label;
@@ -284,7 +331,15 @@
         const v = CV.parseMoney(d.querySelector("#dVal").value), pct = type() === "pct";
         if (pct && (v < 0 || v > 100)) { toast("El descuento debe estar entre 0 y 100 %."); return; }
         if (!pct && (v < 0 || v > t.gross)) { toast(`El descuento no puede pasar de ${money(t.gross)}.`); return; }
-        S.discount = { type: type(), value: CV.round(v, pct ? 2 : 0) }; persistCart(); closeDialog(); renderTicket();
+        const next = { type: type(), value: CV.round(v, pct ? 2 : 0) };
+        const share = pct ? next.value : next.value / (t.gross || 1) * 100;
+        closeDialog();
+        authorize("discount", share, `Dar un descuento de ${pct ? String(next.value).replace(".", ",") + " %" : money(next.value)}`).then(a => {
+          if (!a.ok) return;
+          // Quien autoriza queda guardado (el cajero con el dueño, o el dueño mismo) junto con el % aprobado.
+          const by = a.by || (AUTH() && AUTH().isOwner() ? who() : null);
+          S.discount = Object.assign(next, by ? { authorizedBy: by, authPct: CV.round(share, 2) } : {}); persistCart(); renderTicket();
+        });
       });
     });
   }
@@ -343,7 +398,9 @@
   }
 
   async function finishSale(pay) {
-    if (S.saving) return; S.saving = true;
+    if (S.saving) return;
+    if (!discountGuard()) { closeDialog(); renderTicket(); return; }
+    S.saving = true;
     try {
       const t = cartTotals(), now = Date.now();
       const ids = S.cart.map(l => l.productId);
@@ -355,7 +412,7 @@
         if (problems.length) { const p = fresh.products[problems[0].productId]; throw new Error(p ? `Solo quedan ${qtyFmt(p.stock, p)} de ${p.name}.` : "Un producto de la venta ya no existe."); }
         const num = CV.nextNumber(settings.lastNumber, settings.receiptPrefix);
         const sale = {
-          id: CVDB.uid(), number: num.label, n: num.n, date: now, shiftId: S.shift.id, status: "ok", items,
+          id: CVDB.uid(), number: num.label, n: num.n, date: now, shiftId: S.shift.id, status: "ok", items, userId: who(), discountAuthorizedBy: S.discount.authorizedBy || null,
           gross: t.gross, discountType: S.discount.type, discountValue: S.discount.value, discountPct: S.discount.type === "pct" ? S.discount.value : CV.round(t.discount / (t.gross || 1) * 100, 2),
           discount: t.discount, subtotal: t.subtotal, taxes: t.taxes, tax: t.tax, total: t.total,
           payments: pay.payments, received: pay.received, change: pay.change, pricesIncludeTax: settings.pricesIncludeTax
@@ -372,6 +429,7 @@
         return { ops, result: sale };
       });
       clearTimeout(cartTimer);
+      if (sale.discountAuthorizedBy && AUTH()) AUTH().log("big_discount", sale.number, `${money(sale.discount)}`, sale.discountAuthorizedBy);
       S.cart = []; S.discount = { type: "pct", value: 0 }; S.lastSale = sale;
       await loadAll();
       if ($("#ticket")) { renderTicket(); renderGrid(); sheet(false); }
@@ -404,9 +462,13 @@
       ${incl && sale.tax ? `<div>Incluye IVA:</div>${Object.entries(sale.taxes || {}).map(([k, v]) => r(`&nbsp;&nbsp;${esc(k)} %`, money(v))).join("")}` : ""}<hr>
       ${sale.payments.map(p => r(esc(M[p.method] || p.method), money(p.amount))).join("")}
       ${sale.change > 0 || sale.payments.some(p => p.method === "cash") ? r("Recibido", money(sale.received)) + r("Cambio", money(sale.change)) : ""}<hr>
+      ${sale.userId && AUTH() ? `<div>Atendió: ${esc(AUTH().nameOf(sale.userId))}</div>` : ""}
       <div class="c">${esc(b.footer)}</div><div class="c" style="margin-top:6px">Comprobante de venta. No es factura electrónica.</div>`;
     try { window.print(); } catch (e) { toast("Este navegador no permite imprimir desde aquí."); }
   }
+
+  // Lo impreso no se queda guardado: así Ctrl+P no vuelve a imprimir un cierre o recibo anterior.
+  window.addEventListener("afterprint", () => { $("#receipt").innerHTML = ""; });
 
   /* ---------- turno de caja (apertura) ---------- */
   function openShiftDialog(then) {
@@ -420,7 +482,7 @@
           const base = CV.parseMoney(d.querySelector("#base").value);
           if (base < 0) { const x = d.querySelector("#sErr"); x.hidden = false; x.textContent = "La base no puede ser negativa."; return; }
           const open = (await CVDB.all("shifts")).find(s => !s.closedAt);   // otra pestaña pudo abrirla
-          const shift = open || { id: CVDB.uid(), openedAt: Date.now(), openingCash: base };
+          const shift = open || { id: CVDB.uid(), openedAt: Date.now(), openingCash: base, openedBy: who() };
           if (!open) await CVDB.put("shifts", shift);
           S.shift = shift; closeDialog(); header();
           toast(open ? "La caja ya estaba abierta en otra pestaña." : `Caja abierta con ${money(shift.openingCash)}.`);
@@ -433,23 +495,25 @@
 
   /* ---------- atajos de teclado ---------- */
   document.addEventListener("keydown", e => {
-    if (dlg.open) return;
+    if (dlg.open || (AUTH() && AUTH().isLocked())) return;
     if (e.key === "F2") { e.preventDefault(); if (S.view !== "vender") location.hash = "#vender"; setTimeout(() => $("#q") && $("#q").focus(), 0); }
     if (e.key === "F9" && S.view === "vender") { e.preventDefault(); checkout(); }
   });
 
   /* ---------- inicio ---------- */
   (async function start() {
+    window.addEventListener("cv-db-blocked", () => toast("Cierra las otras pestañas de Caja Viva para terminar de actualizar."));
     const st = await CVDB.open();
     await firstRun();
     await loadAll();
     const saved = await CVDB.getMeta("cart", null);
     if (saved && Array.isArray(saved.items)) {
       S.cart = saved.items.filter(l => l && typeof l.productId === "string" && +l.qty > 0).map(l => ({ productId: l.productId, qty: +l.qty }));
-      if (saved.discount && ["pct", "amt"].includes(saved.discount.type)) S.discount = { type: saved.discount.type, value: Math.max(0, +saved.discount.value || 0) };
+      if (saved.discount && ["pct", "amt"].includes(saved.discount.type)) S.discount = Object.assign({ type: saved.discount.type, value: Math.max(0, +saved.discount.value || 0) }, typeof saved.discount.authorizedBy === "string" ? { authorizedBy: saved.discount.authorizedBy, authPct: +saved.discount.authPct || 0 } : {});
       cleanCart(true);
     }
     CVDB.onChange(syncFromOtherTab);
+    if (AUTH()) await AUTH().init();
     tick(); setInterval(tick, 30000); setInterval(header, 60000);
     route();
     if (!st.persistent) toast("Este navegador no permite guardar datos: lo que hagas se perderá al cerrar.");
@@ -457,5 +521,5 @@
     else if (S.cart.length) toast("Recuperamos la venta que estabas haciendo.");
   })();
 
-  window.CVApp = { S, VIEWS, money, esc, toast, openDialog, closeDialog, header, route, loadAll, saveSettings, busy, catOf, initials, byId, printReceipt, ICON, methodIcon, qtyFmt, cleanCart, persistCart };
+  window.CVApp = { who, authorize, dlg, $, $$, THEMES, getTheme, setTheme, S, VIEWS, money, esc, toast, openDialog, closeDialog, header, route, loadAll, saveSettings, busy, catOf, initials, byId, printReceipt, ICON, methodIcon, qtyFmt, cleanCart, persistCart };
 })();

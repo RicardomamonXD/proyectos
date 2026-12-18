@@ -6,6 +6,7 @@
 <title>Caja Viva · Punto de venta</title>
 <meta name="description" content="Punto de venta e inventario que funciona en el navegador y sin internet: ventas, caja, inventario y reportes, con los datos guardados en tu equipo.">
 <meta name="theme-color" content="#0b1020">
+<script>try{var t=localStorage.getItem("cv-theme");if(t==="oscuro"||t==="claro"){document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="claro"?"#f2f3f7":"#0f1012"}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -30,6 +31,9 @@
     <header class="top">
       <div><h1 id="title">Vender</h1><p class="biz" id="bizName"></p></div>
       <button class="shift glass" id="shiftBtn" type="button"><i aria-hidden="true"></i><span id="shiftTxt">Caja cerrada</span></button>
+      <span class="uchip glass" id="userChip" hidden></span>
+      <button class="themebtn glass" id="lockBtn" type="button" aria-label="Bloquear la caja" title="Bloquear la caja" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+      <button class="themebtn glass" id="themeBtn" type="button"></button>
       <span class="clock num" id="clock"></span>
     </header>
     <main class="view" id="view" tabindex="-1"></main>
@@ -44,6 +48,7 @@
   <a href="#mas" data-nav="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</a>
 </nav>
 
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lkTitle" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
 <div id="receipt" aria-hidden="true"></div>
@@ -53,6 +58,8 @@
 <script src="js/seed.js"></script>
 <script src="js/app.js"></script>
 <script src="js/views.js"></script>
+<script src="js/auth-core.js"></script>
+<script src="js/auth.js"></script>
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

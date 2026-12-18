@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja Viva · Diseño del login (maqueta, no funcional)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../css/app.css">
+<style>
+/* Maqueta estática: usa los colores de los tres temas de la app. No es parte de la app. */
+body{overflow:auto;padding:40px;background:#05070d;color:#eef1fb}
+body::before{display:none}
+.intro{max-width:900px;margin-bottom:30px}
+.intro h1{font-size:30px;font-stretch:115%}
+.intro p{color:#a9b2ca;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:44px;align-items:flex-start}
+.cap{width:390px}
+.cap > p{color:#a9b2ca;font-size:13.5px;margin-top:10px;line-height:1.4}
+.cap > p b{color:#eef1fb}
+.frame{position:relative;width:390px;height:844px;overflow:hidden;border-radius:30px;background:var(--night);color:var(--ink);isolation:isolate;box-shadow:0 0 0 1px #ffffff18}
+.frame::before{content:"";position:absolute;inset:-20%;z-index:-1;background:var(--glow),var(--night)}
+.frame.wide{width:1280px;height:800px;border-radius:18px}
+.bgshot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.dim{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* Pantalla de bloqueo */
+.lk{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 20px 26px}
+.lk-top{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:13.5px}
+.lk-top b{color:var(--ink);font-size:15px;display:flex;gap:10px;align-items:center}
+.lk-top .mark{width:34px;height:34px;border-radius:11px;font-size:12px;margin:0}
+.lk h2{font-size:30px;font-stretch:118%;margin-top:44px}
+.lk .sub{color:var(--soft);margin-top:6px}
+.users{display:grid;gap:10px;margin-top:26px}
+.user{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;text-align:left}
+.av{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-stretch:115%;color:#0b1020;flex:none;box-shadow:inset 0 0 0 1px var(--sw-edge)}
+.user b{display:block;font-size:16.5px}
+.user small{color:var(--soft);font-size:13px}
+.user .go{margin-left:auto;color:var(--faint)}
+.role{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--glass-2);color:var(--soft);margin-left:6px;vertical-align:2px}
+.role.own{background:var(--rose);color:var(--rose-ink)}
+.lk .foot{margin-top:auto;color:var(--faint);font-size:12.5px;text-align:center}
+
+/* PIN */
+.who{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:40px;text-align:center}
+.who .av{width:72px;height:72px;border-radius:22px;font-size:24px}
+.who b{font-size:22px;font-stretch:112%}
+.who small{color:var(--soft)}
+.dots{display:flex;gap:16px;justify-content:center;margin-top:28px}
+.dots i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edge-2)}
+.dots i.on{background:var(--ink);box-shadow:none}
+.dots.err i{box-shadow:inset 0 0 0 2px var(--bad)}.dots.err i.on{background:var(--bad)}
+.msg{min-height:22px;text-align:center;margin-top:14px;font-size:14px;color:var(--soft)}
+.msg.bad{color:var(--bad);font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:auto}
+.pad span{height:66px;border-radius:18px;display:grid;place-items:center;font-size:26px;font-weight:700;font-stretch:112%;background:var(--glass);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.pad span.t{font-size:14px;font-weight:600;color:var(--soft);background:transparent;border-color:transparent}
+.pad span.off{opacity:.35}
+.lockbox{margin-top:26px;padding:18px;border-radius:18px;text-align:center}
+.lockbox strong{display:block;font-size:40px;font-stretch:125%;font-weight:800;margin:4px 0}
+.lockbox p{color:var(--soft);font-size:14px}
+
+/* Barra con usuario */
+.ubar{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;background:var(--bar);border-bottom:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);z-index:2}
+.ubar h1{font-size:19px;font-stretch:112%}
+.uchip{margin-left:auto;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 5px;border-radius:999px;font-size:13.5px;font-weight:600}
+.uchip .av{width:28px;height:28px;border-radius:999px;font-size:11px}
+.lockbtn{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--soft)}
+.lockbtn svg,.user .go svg{width:20px;height:20px}
+.callout{position:absolute;right:14px;top:66px;width:230px;padding:12px 14px;border-radius:14px;font-size:13px;color:var(--soft);z-index:3}
+.callout b{color:var(--ink)}
+
+/* Diálogo de autorización y formularios */
+.sheet{position:absolute;left:12px;right:12px;bottom:12px;border-radius:26px;padding:20px;background:var(--dlg);border:1px solid var(--edge-2);box-shadow:var(--shadow-lg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.sheet h3{font-size:20px;font-stretch:112%}
+.sheet .note{margin-top:6px}
+.sheet .pad{margin-top:16px;gap:8px}.sheet .pad span{height:54px;font-size:22px}.sheet .pad span.t{font-size:14px}
+.sheet .dots{margin-top:16px}
+.ask{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border-radius:14px;background:var(--glass-2)}
+.ask .av{width:38px;height:38px;border-radius:12px;font-size:13px}
+.steps{display:flex;gap:6px;margin-top:20px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--glass-3)}.steps i.on{background:var(--rose)}
+.fakein{min-height:48px;display:flex;align-items:center;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:var(--field);font-size:16px}
+.fakein.focus{border-color:var(--info);box-shadow:0 0 0 3px var(--info-ring)}
+.code{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+.code span{padding:14px;border-radius:12px;background:var(--glass-2);font:700 20px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center}
+.warnbox{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--warn-a);color:var(--ink);font-size:13.5px;line-height:1.4}
+.warnbox b{color:var(--warn)}
+.lst{display:grid;gap:0;margin-top:6px}
+.lst .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--edge)}
+.lst .it:last-child{border-bottom:0}
+.lst .it div{flex:1}
+.lst .it small{display:block;color:var(--faint);font-size:12.5px}
+.tg{width:44px;height:26px;border-radius:999px;background:var(--glass-3);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.tg.on{background:var(--rose)}.tg.on::after{left:21px;background:var(--rose-ink)}
+.scrollv{position:absolute;top:58px;left:0;right:0;bottom:0;padding:14px;display:grid;gap:14px;align-content:start}
+
+/* Contraseña del dueño */
+.pwf{margin-top:30px;display:grid;gap:8px}
+.pwf label{font-size:13px;font-weight:600;color:var(--soft)}
+.pw{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 6px 0 16px;border-radius:14px;border:1px solid var(--info);box-shadow:0 0 0 3px var(--info-ring);background:var(--field);font-size:20px;letter-spacing:.2em}
+.pw .eye{margin-left:auto;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:var(--soft);letter-spacing:0}
+.pw .eye svg{width:20px;height:20px}
+.caret{width:2px;height:24px;background:var(--info);display:inline-block;margin-left:-4px}
+.kb{margin-top:auto;margin-left:-20px;margin-right:-20px;margin-bottom:-26px;padding:8px 4px 18px;background:var(--glass-2);border-top:1px solid var(--edge);display:grid;gap:8px}
+.kb div{display:flex;gap:5px;justify-content:center}
+.kb span{height:42px;min-width:32px;flex:0 0 32px;border-radius:6px;display:grid;place-items:center;background:var(--glass);font-size:16px;box-shadow:0 1px 0 var(--edge-2)}
+.kb span.w{flex:0 0 48px;font-size:12px;color:var(--soft)}.kb span.sp{flex:1 1 auto;max-width:170px;font-size:13px;color:var(--soft)}.kb span.go{flex:0 0 84px;background:var(--rose);color:var(--rose-ink);font-size:13px;font-weight:700}
+.rules{display:grid;gap:6px;margin-top:12px;font-size:13.5px;color:var(--soft)}
+.rules span::before{content:"✓ ";color:var(--ok);font-weight:800}.rules span.no::before{content:"• ";color:var(--faint)}
+.meterp{height:6px;border-radius:3px;background:var(--glass-3);margin-top:12px;overflow:hidden}.meterp i{display:block;height:100%;width:72%;background:var(--ok)}
+
+/* Escritorio */
+.desk{position:absolute;inset:0;display:grid;grid-template-columns:1fr 440px}
+.desk .left{padding:44px 52px;display:flex;flex-direction:column}
+.desk .left h2{font-size:40px;font-stretch:120%;margin-top:70px}
+.desk .ugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.desk .ugrid .user{flex-direction:column;align-items:flex-start;padding:18px;gap:12px}
+.desk .ugrid .user.sel{box-shadow:0 0 0 2px var(--rose);border-color:transparent}
+.desk .right{margin:24px;border-radius:28px;padding:30px;display:flex;flex-direction:column}
+.desk .right .who{margin-top:10px}
+.kbhint{margin-top:16px;text-align:center;color:var(--faint);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Login: contraseña para el dueño, PIN para cajeros · maqueta</h1>
+  <p>Diseño para aprobar. Las pantallas son imágenes estáticas con los colores reales de los temas: no hay nada conectado a la app. Las personas y los nombres son de ejemplo.</p>
+</div>
+
+<!-- Fila 1: flujo de entrada -->
+<div class="row">
+  <div class="cap" id="p01"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b><span class="mark">CV</span>Mi tienda</b><span>3:45 p. m.</span></div>
+      <h2>¿Quién vende?</h2><p class="sub">Toca tu nombre para entrar.</p>
+      <div class="users">
+        <div class="user glass"><span class="av" style="background:#ffc857">AN</span><div><b>Ana <span class="role own">Dueña</span></b><small>Último ingreso: hoy, 7:02 a. m.</small></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+        <div class="user glass"><span class="av" style="background:#6cc8ff">LU</span><div><b>Luis <span class="role">Cajero</span></b><small>Último ingreso: ayer, 2:10 p. m.</small></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+        <div class="user glass"><span class="av" style="background:#c9a7ff">SO</span><div><b>Sofía <span class="role">Cajera</span></b><small>Último ingreso: hoy, 11:48 a. m.</small></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+      </div>
+      <p class="foot">Los usuarios y sus claves se guardan solo en este equipo.</p>
+    </div></div>
+    <p><b>1. ¿Quién vende?</b> Aparece al abrir la app, al tocar «Bloquear» o después de 5 minutos sin uso. El dueño va primero.</p></div>
+
+  <div class="cap" id="p02"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b>← Cambiar de usuario</b><span>3:45 p. m.</span></div>
+      <div class="who"><span class="av" style="background:#ffc857">AN</span><b>Ana</b><small>Dueña</small></div>
+      <div class="pwf"><label>Contraseña</label><div class="pw">••••••••<span class="caret"></span><span class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+        <p class="msg" style="text-align:left;margin-top:4px"><u>¿Olvidaste tu contraseña?</u></p></div>
+      <div class="kb" aria-hidden="true"><div><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div><div><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span><span>ñ</span></div><div><span class="w">⇧</span><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span><span class="w">⌫</span></div><div><span class="w">123</span><span class="sp">espacio</span><span class="go">Entrar</span></div></div>
+    </div></div>
+    <p><b>2. Contraseña del dueño.</b> Ana ve un campo de contraseña con el teclado normal (en el computador, el teclado físico). El ojo muestra lo que escribe. Entra con «Entrar» o la tecla Enter.</p></div>
+
+  <div class="cap" id="p03"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b>← Cambiar de usuario</b><span>3:45 p. m.</span></div>
+      <div class="who"><span class="av" style="background:#6cc8ff">LU</span><b>Luis</b><small>Cajero</small></div>
+      <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <p class="msg">Escribe tu PIN de 4 números</p>
+      <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="t">¿Olvidaste tu PIN?</span><span>0</span><span class="t">Borrar</span></div>
+    </div></div>
+    <p><b>3. PIN del cajero.</b> Teclas grandes para usar con el pulgar. Al completar los 4 números entra solo, sin botón de confirmar.</p></div>
+
+  <div class="cap" id="p04"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b>← Cambiar de usuario</b><span>3:45 p. m.</span></div>
+      <div class="who"><span class="av" style="background:#6cc8ff">LU</span><b>Luis</b><small>Cajero</small></div>
+      <div class="dots err"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <p class="msg bad">PIN incorrecto. Te quedan 2 intentos.</p>
+      <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="t">¿Olvidaste tu PIN?</span><span>0</span><span class="t">Borrar</span></div>
+    </div></div>
+    <p><b>4. PIN incorrecto.</b> Los puntos se sacuden y se ponen rojos. Avisa cuántos intentos quedan desde el tercer error.</p></div>
+
+  <div class="cap" id="p05"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b>← Cambiar de usuario</b><span>3:46 p. m.</span></div>
+      <div class="who"><span class="av" style="background:#6cc8ff">LU</span><b>Luis</b><small>Cajero</small></div>
+      <div class="lockbox glass"><p>Demasiados intentos. Vuelve a intentar en</p><strong class="num">0:47</strong><p>o pide a Ana (dueña) que entre y te ponga un PIN nuevo.</p></div>
+      <div class="pad"><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="t off"></span><span class="off">0</span><span class="t off"></span></div>
+    </div></div>
+    <p><b>5. Bloqueo temporal.</b> Después de 5 errores espera 1 minuto; cada nuevo bloqueo dura el doble (hasta 15 min). Los demás usuarios pueden entrar.</p></div>
+</div>
+
+<!-- Fila 2: dentro de la app -->
+<div class="row">
+  <div class="cap" id="p06"><div class="frame" data-theme-slot>
+    <img class="bgshot" data-bg="vender" alt="">
+    <div class="ubar"><h1>Vender</h1><span class="uchip glass"><span class="av" style="background:#6cc8ff">LU</span>Luis</span><span class="lockbtn glass" aria-label="Bloquear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></div>
+    <div class="callout glass"><b>Quién está vendiendo</b>, siempre a la vista. El candado bloquea la caja al instante para el cambio de turno.</div>
+  </div>
+    <p><b>6. Usuario en la barra.</b> Cada venta, anulación y cierre queda firmada con quien estaba conectado.</p></div>
+
+  <div class="cap" id="p07"><div class="frame" data-theme-slot>
+    <img class="bgshot" data-bg="reportes" alt=""><div class="dim"></div>
+    <div class="sheet">
+      <h3>Necesitas al dueño</h3>
+      <p class="note">Anular la venta CV-000021 ($ 33.600) requiere autorización.</p>
+      <div class="ask"><span class="av" style="background:#ffc857">AN</span><div><b>Ana</b><br><small class="note">Escribe tu contraseña aquí, sin cerrar la sesión de Luis</small></div></div>
+      <div class="pw" style="margin-top:14px">•••••<span class="caret"></span><span class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><span class="btn ghost">Cancelar</span><span class="btn primary">Autorizar</span></div>
+    </div></div></div>
+    <p><b>7. Autorización del dueño.</b> El cajero no ve reportes ni ajustes. Para anular, dar descuentos grandes o sacar efectivo, el dueño escribe su contraseña en el mismo equipo.</p></div>
+
+  <div class="cap" id="p08"><div class="frame" data-theme-slot>
+    <div class="ubar"><h1>Usuarios</h1></div>
+    <div class="scrollv">
+      <section class="glass panel"><h2>Personas <small>3 activas</small></h2>
+        <div class="lst">
+          <div class="it"><span class="av" style="background:#ffc857">AN</span><div><b>Ana</b> <span class="role own">Dueña</span><small>Hoy, 7:02 a. m.</small></div><span class="btn sm">Contraseña</span></div>
+          <div class="it"><span class="av" style="background:#6cc8ff">LU</span><div><b>Luis</b> <span class="role">Cajero</span><small>Conectado ahora</small></div><span class="btn sm">Cambiar PIN</span></div>
+          <div class="it"><span class="av" style="background:#c9a7ff">SO</span><div><b>Sofía</b> <span class="role">Cajera</span><small>Hoy, 11:48 a. m.</small></div><span class="btn sm">Cambiar PIN</span></div>
+        </div>
+        <span class="btn primary" style="width:100%;margin-top:12px">Agregar cajero</span>
+      </section>
+      <section class="glass panel"><h2>Seguridad</h2>
+        <div class="lst">
+          <div class="it"><div><b>Pedir acceso al abrir la app</b><small>Si lo apagas, la app abre como hoy</small></div><span class="tg on"></span></div>
+          <div class="it"><div><b>Bloquear tras 5 min sin uso</b><small>1, 5, 15 o 30 minutos</small></div><span class="tg on"></span></div>
+          <div class="it"><div><b>Descuentos mayores al 10 %</b><small>Piden la contraseña del dueño</small></div><span class="tg on"></span></div>
+        </div>
+      </section>
+    </div></div>
+    <p><b>8. Ajustes › Usuarios</b> (solo el dueño). Agregar y desactivar cajeros, ponerles un PIN nuevo, cambiar su propia contraseña y decidir qué acciones necesitan autorización.</p></div>
+
+  <div class="cap" id="p09"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b><span class="mark">CV</span>Activar usuarios</b><span>Paso 1 de 3</span></div>
+      <div class="steps"><i class="on"></i><i></i><i></i></div>
+      <h2 style="margin-top:28px">Crea la cuenta del dueño</h2>
+      <p class="sub">Con ella entras a todo: reportes, ajustes y usuarios.</p>
+      <div class="pwf" style="margin-top:22px"><label>Tu nombre</label><div class="fakein">Ana</div>
+        <label style="margin-top:8px">Contraseña</label><div class="pw" style="letter-spacing:.2em">••••••••••<span class="caret"></span><span class="eye" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+        <div class="meterp"><i></i></div>
+        <div class="rules"><span>Mínimo 8 caracteres</span><span>No es una clave común ni el nombre de la tienda</span><span class="no">Escríbela otra vez para confirmar</span></div>
+      </div>
+      <div style="margin-top:auto"><span class="btn primary" style="width:100%;min-height:54px;font-size:17px">Siguiente</span></div>
+    </div></div>
+    <p><b>9. Activación, paso 1.</b> El dueño crea su contraseña (8 caracteres o más, una frase sirve). Una barra muestra qué tan segura es; las claves muy comunes se rechazan.</p></div>
+
+  <div class="cap" id="p10"><div class="frame" data-theme-slot>
+    <div class="lk">
+      <div class="lk-top"><b><span class="mark">CV</span>Activar usuarios</b><span>Paso 2 de 3</span></div>
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+      <h2 style="margin-top:28px">Guarda tu código de recuperación</h2>
+      <p class="sub">Si olvidas tu contraseña, este código es la única forma de entrar sin borrar los datos.</p>
+      <div class="code"><span>K7QM</span><span>4XRT</span><span>9WCH</span><span>2PLB</span></div>
+      <div class="warnbox"><b>Anótalo en papel</b> y guárdalo fuera de la caja. No se vuelve a mostrar y nadie (ni Caja Viva) puede recuperarlo.</div>
+      <div style="margin-top:auto;display:grid;gap:10px"><span class="btn">Descargar como archivo</span><span class="btn primary" style="min-height:54px;font-size:17px">Ya lo anoté</span></div>
+    </div></div>
+    <p><b>10. Activación, paso 2.</b> Código de recuperación. En el paso 3 se agregan los cajeros con su PIN de 4 números (se puede saltar).</p></div>
+</div>
+
+<!-- Fila 3: escritorio -->
+<div class="row">
+  <div class="cap" id="p11" style="width:1280px"><div class="frame wide" data-theme-slot>
+    <div class="desk">
+      <div class="left">
+        <div class="lk-top"><b><span class="mark">CV</span>Mi tienda</b><span>jueves, 18 de diciembre · 3:45 p. m.</span></div>
+        <h2>¿Quién vende?</h2><p class="sub" style="color:var(--soft);margin-top:6px">Toca tu nombre o usa las flechas del teclado.</p>
+        <div class="ugrid">
+          <div class="user glass"><span class="av" style="background:#ffc857">AN</span><div><b>Ana <span class="role own">Dueña</span></b><small>Hoy, 7:02 a. m.</small></div></div>
+          <div class="user glass sel"><span class="av" style="background:#6cc8ff">LU</span><div><b>Luis <span class="role">Cajero</span></b><small>Ayer, 2:10 p. m.</small></div></div>
+          <div class="user glass"><span class="av" style="background:#c9a7ff">SO</span><div><b>Sofía <span class="role">Cajera</span></b><small>Hoy, 11:48 a. m.</small></div></div>
+        </div>
+        <p class="foot" style="margin-top:auto;color:var(--faint);font-size:12.5px">Los usuarios y sus claves se guardan solo en este equipo.</p>
+      </div>
+      <div class="right glass">
+        <div class="who"><span class="av" style="background:#6cc8ff">LU</span><b>Luis</b><small>Cajero</small></div>
+        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <p class="msg">Escribe tu PIN</p>
+        <div class="pad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="t">Olvidé el PIN</span><span>0</span><span class="t">Borrar</span></div>
+        <p class="kbhint">También puedes escribir con el teclado numérico.</p>
+      </div>
+    </div></div>
+    <p><b>11. Computador.</b> Usuarios a la izquierda y teclado a la derecha. Funciona con mouse, pantalla táctil o teclado.</p></div>
+</div>
+
+<script>
+// Solo para la maqueta: ?tema=viva|oscuro|claro aplica el tema a todos los marcos.
+const t = new URLSearchParams(location.search).get("tema") || "viva";
+document.querySelectorAll("[data-theme-slot]").forEach(f => { if (t !== "viva") f.setAttribute("data-theme", t); });
+document.querySelectorAll("[data-bg]").forEach(i => { i.src = `fondos/th_${t}_cel_${i.dataset.bg}.jpg`; });
+</script>
+</body>
+</html>

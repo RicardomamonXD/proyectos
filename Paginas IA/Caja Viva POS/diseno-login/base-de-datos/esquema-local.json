@@ -1,0 +1,126 @@
+{
+  "nota": "DISEÑO, no conectado a la app. Base local IndexedDB 'caja-viva', versión 2 (hoy la app usa la versión 1). Las tiendas que no activen usuarios siguen igual.",
+  "baseDeDatos": "caja-viva",
+  "version": 2,
+  "almacenesNuevos": {
+    "users": {
+      "clave": "id",
+      "indices": {
+        "role": "role",
+        "active": "active"
+      },
+      "campos": {
+        "id": "texto, uid único (el mismo id servirá en la nube)",
+        "name": "texto, 1-40 caracteres, único entre usuarios activos",
+        "role": "'owner' (dueño, entra con contraseña) | 'cashier' (cajero, entra con PIN)",
+        "color": "texto, color del avatar (paleta de categorías)",
+        "active": "booleano; desactivar en vez de borrar para conservar la firma de sus ventas",
+        "failedAttempts": "número, se reinicia al entrar bien",
+        "lockedUntil": "número (ms) o 0",
+        "lockLevel": "número; cada bloqueo duplica la espera: 1, 2, 4, 8, 15 min",
+        "lastLoginAt": "número (ms) o null",
+        "createdAt": "número (ms)",
+        "updatedAt": "número (ms), para sincronizar con la nube",
+        "deviceId": "texto, equipo donde se creó",
+        "secret": {
+          "type": "'password' para el dueño | 'pin' para cajeros",
+          "algo": "'PBKDF2-SHA256'",
+          "iter": "número, 210000 (PIN) y 600000 (contraseña)",
+          "salt": "base64, 16 bytes aleatorios por usuario",
+          "hash": "base64, 32 bytes",
+          "length": "solo PIN: 4 números"
+        },
+        "passwordRules": "dueño: mínimo 8 caracteres, máximo 128, se rechazan las 1.000 claves más comunes, el nombre de la tienda y el del usuario"
+      }
+    },
+    "audit": {
+      "clave": "id",
+      "indices": {
+        "date": "date",
+        "userId": "userId",
+        "action": "action"
+      },
+      "campos": {
+        "id": "uid",
+        "date": "número (ms)",
+        "userId": "quien estaba conectado",
+        "authorizedBy": "id del dueño si autorizó con su PIN, o null",
+        "action": "'login' | 'login_fail' | 'lock' | 'logout' | 'void_sale' | 'big_discount' | 'cash_out' | 'close_shift' | 'user_created' | 'user_disabled' | 'pin_changed' | 'password_changed' | 'settings_changed' | 'recovery_used'",
+        "ref": "número de recibo, id de turno o de usuario",
+        "detail": "texto corto, sin PIN ni datos sensibles"
+      }
+    }
+  },
+  "metaNuevas": {
+    "auth": {
+      "enabled": "booleano; false = la app abre como hoy",
+      "autoLockMinutes": "1 | 5 | 15 | 30",
+      "ownerApprovalFor": [
+        "void_sale",
+        "discount_over_pct:10",
+        "cash_out",
+        "close_shift_with_difference"
+      ],
+      "recovery": {
+        "algo": "PBKDF2-SHA256",
+        "iter": 210000,
+        "salt": "base64",
+        "hash": "base64 del código de 16 caracteres"
+      },
+      "deviceId": "uid del equipo"
+    },
+    "session": "NO se guarda en la base: vive en memoria (sessionStorage como máximo) y se pierde al cerrar la pestaña"
+  },
+  "camposNuevosEnAlmacenesExistentes": {
+    "sales": {
+      "userId": "quien vendió",
+      "voidedBy": "quien anuló",
+      "voidAuthorizedBy": "dueño que autorizó"
+    },
+    "shifts": {
+      "openedBy": "usuario",
+      "closedBy": "usuario"
+    },
+    "cashMoves": {
+      "userId": "usuario",
+      "authorizedBy": "dueño o null"
+    },
+    "stockMoves": {
+      "userId": "usuario"
+    }
+  },
+  "migracion1a2": [
+    "Crear los almacenes users y audit",
+    "No tocar ventas ni productos existentes: los registros viejos quedan con userId null y se muestran como 'Antes de usuarios'",
+    "auth.enabled = false hasta que el dueño complete la activación"
+  ],
+  "permisos": {
+    "owner": "todo",
+    "cashier": {
+      "permitido": [
+        "vender",
+        "cobrar",
+        "descuento hasta el límite",
+        "abrir caja",
+        "ingreso de efectivo",
+        "ver su turno",
+        "imprimir recibos",
+        "cambiar tema"
+      ],
+      "noVisible": [
+        "Productos (editar)",
+        "Inventario (ajustes y entradas)",
+        "Reportes",
+        "Ajustes",
+        "Respaldo y restauración",
+        "Usuarios"
+      ],
+      "conContraseñaDelDueño": [
+        "anular venta",
+        "descuento mayor al límite",
+        "retiro de efectivo",
+        "cerrar caja con diferencia"
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "nota": "Datos de EJEMPLO para probar el diseño. Personas ficticias. Claves de prueba: Ana (contraseña) tienda-de-la-esquina-2026, Luis (PIN) 2580, Sofía (PIN) 1397, código de recuperación K7QM-4XRT-9WCH-2PLB. Nunca usar en una tienda real.",
+  "users": [
+    {
+      "id": "u_ana",
+      "name": "Ana",
+      "role": "owner",
+      "color": "#ffc857",
+      "active": true,
+      "failedAttempts": 0,
+      "lockedUntil": 0,
+      "lockLevel": 0,
+      "lastLoginAt": 1797634800000,
+      "createdAt": 1795046400000,
+      "updatedAt": 1795046400000,
+      "deviceId": "dev_mostrador",
+      "secret": {
+        "type": "password",
+        "algo": "PBKDF2-SHA256",
+        "iter": 600000,
+        "salt": "A4ITYd7xMjUV7CvtGyF6ow==",
+        "hash": "44O8h6XOC9cQpnQdpLbJeOSwZFtgwy3yydRHtED5yEo="
+      }
+    },
+    {
+      "id": "u_luis",
+      "name": "Luis",
+      "role": "cashier",
+      "color": "#6cc8ff",
+      "active": true,
+      "failedAttempts": 0,
+      "lockedUntil": 0,
+      "lockLevel": 0,
+      "lastLoginAt": 1797631200000,
+      "createdAt": 1795046400000,
+      "updatedAt": 1795046400000,
+      "deviceId": "dev_mostrador",
+      "secret": {
+        "type": "pin",
+        "algo": "PBKDF2-SHA256",
+        "iter": 210000,
+        "salt": "tNuA+UolTEzdYGBZiYFRwA==",
+        "hash": "sVL6gdV2MigoZQoWvt/lYCyyfAgILZnq5BiX9pvoqGM=",
+        "length": 4
+      }
+    },
+    {
+      "id": "u_sofia",
+      "name": "Sofía",
+      "role": "cashier",
+      "color": "#c9a7ff",
+      "active": true,
+      "failedAttempts": 0,
+      "lockedUntil": 0,
+      "lockLevel": 0,
+      "lastLoginAt": 1797627600000,
+      "createdAt": 1795046400000,
+      "updatedAt": 1795046400000,
+      "deviceId": "dev_mostrador",
+      "secret": {
+        "type": "pin",
+        "algo": "PBKDF2-SHA256",
+        "iter": 210000,
+        "salt": "mjxpgAxA6oJlh+2qUw3/QA==",
+        "hash": "JsyoySB7C/KZYXOL/UYJbljE+NJv4ZpniqT91aHib2c=",
+        "length": 4
+      }
+    }
+  ],
+  "meta": {
+    "auth": {
+      "enabled": true,
+      "autoLockMinutes": 5,
+      "ownerApprovalFor": [
+        "void_sale",
+        "discount_over_pct:10",
+        "cash_out",
+        "close_shift_with_difference"
+      ],
+      "recovery": {
+        "algo": "PBKDF2-SHA256",
+        "iter": 210000,
+        "salt": "qOuntzTx+c20B6XGYV4eGA==",
+        "hash": "3Ikylev0fVk9M/a7bJQcDlIobI+pvRbAxEl5ssGvCa4="
+      },
+      "deviceId": "dev_mostrador"
+    }
+  },
+  "audit": [
+    {
+      "id": "a1",
+      "date": 1797634800000,
+      "userId": "u_ana",
+      "authorizedBy": null,
+      "action": "login",
+      "ref": null,
+      "detail": ""
+    },
+    {
+      "id": "a2",
+      "date": 1797636600000,
+      "userId": "u_luis",
+      "authorizedBy": null,
+      "action": "login_fail",
+      "ref": null,
+      "detail": "intento 1"
+    },
+    {
+      "id": "a3",
+      "date": 1797636610000,
+      "userId": "u_luis",
+      "authorizedBy": null,
+      "action": "login",
+      "ref": null,
+      "detail": ""
+    },
+    {
+      "id": "a4",
+      "date": 1797637800000,
+      "userId": "u_luis",
+      "authorizedBy": "u_ana",
+      "action": "void_sale",
+      "ref": "CV-000021",
+      "detail": "cliente devolvió todo"
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 (function () {
   "use strict";
   const A = window.CVApp, S = A.S, V = A.VIEWS, esc = A.esc, money = A.money, toast = A.toast;
+  const AU = () => window.CVAuth || null;
+  const isCashier = () => !!(AU() && AU().isCashier());
+  const log = (...a) => AU() && AU().log(...a);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const methodName = m => S.settings.methods[m] || m;
@@ -110,7 +113,7 @@
         if (isNew) {
           const st = n0(d.querySelector("#fStock").value);
           rec.createdAt = Date.now(); rec.stock = Math.max(0, rec.unit === "kg" ? CV.round(st, 3) : Math.floor(st));
-          if (rec.stock) ops.push({ store: "stockMoves", put: { id: CVDB.uid(), date: Date.now(), productId: rec.id, type: "initial", qty: rec.stock, before: 0, after: rec.stock, note: "Stock inicial" } });
+          if (rec.stock) ops.push({ store: "stockMoves", put: { id: CVDB.uid(), userId: A.who(), date: Date.now(), productId: rec.id, type: "initial", qty: rec.stock, before: 0, after: rec.stock, note: "Stock inicial" } });
         }
         ops.push({ store: "products", put: rec });
         await CVDB.batch(ops); await reloadProducts(); A.cleanCart(true); A.closeDialog(); A.route();
@@ -222,7 +225,7 @@
         const after = isIn ? CV.round(cur.stock + q, 3) : q, upd = Object.assign({}, cur, { stock: after });
         const cost = isIn && d.querySelector("#mC").value.trim() ? n0(d.querySelector("#mC").value) : null;
         if (cost != null) { if (cost < 0) { d.querySelector("#mInfo").textContent = "El costo no puede ser negativo."; return; } upd.cost = cost; }
-        await CVDB.batch([{ store: "products", put: upd }, { store: "stockMoves", put: { id: CVDB.uid(), date: Date.now(), productId: p.id, type, qty: CV.round(after - cur.stock, 3), before: cur.stock, after, note: isIn ? d.querySelector("#mN").value.trim() : d.querySelector("#mR").value } }]);
+        await CVDB.batch([{ store: "products", put: upd }, { store: "stockMoves", put: { id: CVDB.uid(), userId: A.who(), date: Date.now(), productId: p.id, type, qty: CV.round(after - cur.stock, 3), before: cur.stock, after, note: isIn ? d.querySelector("#mN").value.trim() : d.querySelector("#mR").value } }]);
         await reloadProducts(); A.closeDialog(); A.route(); toast(`${p.name}: stock en ${qf(after, p)}.`);
       };
       info();
@@ -234,7 +237,7 @@
     const shifts = (await CVDB.all("shifts")).sort((a, b) => b.openedAt - a.openedAt);
     const sales = await CVDB.all("sales"), cm = await CVDB.all("cashMoves");
     if (alive && !alive()) return;
-    const closed = shifts.filter(s => s.closedAt).slice(0, 12);
+    const closed = isCashier() ? [] : shifts.filter(s => s.closedAt).slice(0, 12);
     const hist = closed.length ? `<section class="glass panel"><h2>Cierres anteriores</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Turno</th><th class="r">Ventas</th><th class="r">Efectivo esperado</th><th class="r">Contado</th><th class="r">Diferencia</th><th><span class="vh">Acciones</span></th></tr></thead><tbody>${closed.map(s => { const r = CV.shiftSummary(s, sales, cm);
       return `<tr><td>${fmtDate(s.openedAt)} → ${fmtDate(s.closedAt, { hour: "2-digit", minute: "2-digit" })}</td><td class="r" data-l="Ventas">${money(r.sales)}</td><td class="r" data-l="Esperado">${money(r.expectedCash)}</td><td class="r" data-l="Contado">${money(Number(s.countedCash) || 0)}</td><td class="r" data-l="Diferencia" style="color:${r.difference < 0 ? "var(--bad)" : r.difference > 0 ? "var(--warn)" : "var(--ok)"}">${r.difference > 0 ? "+" : ""}${money(r.difference)}</td><td class="acts"><button class="btn sm" type="button" data-zprint="${esc(s.id)}">Imprimir</button></td></tr>`; }).join("")}</tbody></table></div></section>` : "";
     if (!S.shift) {
@@ -247,16 +250,16 @@
       el.innerHTML = `<div class="page">
         <div class="kpis">
           <div class="glass kpi hot"><span>Ventas del turno</span><b class="num">${money(r.sales)}</b><small>${plural(r.count, "venta", "ventas")}${r.voided ? ` · ${plural(r.voided, "anulada", "anuladas")}` : ""}</small></div>
-          <div class="glass kpi"><span>Efectivo esperado en caja</span><b class="num">${money(r.expectedCash)}</b><small>Base ${money(S.shift.openingCash)}</small></div>
+          ${isCashier() ? `<div class="glass kpi"><span>Efectivo en caja</span><b>Se cuenta al cerrar</b><small>Base ${money(S.shift.openingCash)}</small></div>` : `<div class="glass kpi"><span>Efectivo esperado en caja</span><b class="num">${money(r.expectedCash)}</b><small>Base ${money(S.shift.openingCash)}</small></div>`}
           <div class="glass kpi"><span>Sin efectivo</span><b class="num">${money(Object.entries(r.byMethod).filter(([k]) => k !== "cash").reduce((a, [, v]) => a + v, 0))}</b><small>${esc(Object.entries(r.byMethod).filter(([k]) => k !== "cash").map(([k, v]) => `${methodName(k)} ${money(v)}`).join(" · ") || "Tarjeta, transferencia y otros")}</small></div>
           <div class="glass kpi"><span>Ingresos y retiros</span><b class="num">${money(r.cashIn - r.cashOut)}</b><small>+${money(r.cashIn)} · −${money(r.cashOut)}</small></div>
         </div>
         <div class="toolbar"><span class="note">Abierta el ${fmtDate(S.shift.openedAt, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</span><span class="grow"></span>
           <button class="btn" type="button" data-cash="in">Ingreso de efectivo</button><button class="btn" type="button" data-cash="out">Retiro de efectivo</button><button class="btn primary" type="button" id="cClose">Cerrar caja</button></div>
         <section class="glass panel"><h2>Ventas del turno <small>${mine.length}</small></h2>${mine.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>Recibo</th><th>Hora</th><th>Pago</th><th class="r">Total</th><th><span class="vh">Acciones</span></th></tr></thead><tbody>${mine.map(v => `
-          <tr class="${v.status === "void" ? "off" : ""}"><td><b>${esc(v.number)}</b>${v.status === "void" ? ` <span class="tag bad">Anulada</span>` : ""}<br><small class="note">${v.items.reduce((a, i) => a + i.qty, 0)} productos</small></td><td data-l="Hora">${fmtDate(v.date, { hour: "2-digit", minute: "2-digit" })}</td><td data-l="Pago">${esc(v.payments.map(p => methodName(p.method)).join(" + "))}</td><td class="r" data-l="Total"><b>${money(Number(v.total) || 0)}</b></td>
+          <tr class="${v.status === "void" ? "off" : ""}"><td><b>${esc(v.number)}</b>${v.status === "void" ? ` <span class="tag bad">Anulada</span>` : ""}<br><small class="note">${v.items.reduce((a, i) => a + i.qty, 0)} productos${v.userId && AU() ? ` · ${esc(AU().nameOf(v.userId))}` : ""}</small></td><td data-l="Hora">${fmtDate(v.date, { hour: "2-digit", minute: "2-digit" })}</td><td data-l="Pago">${esc(v.payments.map(p => methodName(p.method)).join(" + "))}</td><td class="r" data-l="Total"><b>${money(Number(v.total) || 0)}</b></td>
           <td class="acts"><button class="btn sm" type="button" data-reprint="${esc(v.id)}">Recibo</button> ${v.status === "void" ? "" : `<button class="btn sm bad" type="button" data-void="${esc(v.id)}">Anular</button>`}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">Todavía no hay ventas en este turno.</p>`}</section>
-        ${myMoves.length ? `<section class="glass panel"><h2>Ingresos y retiros del turno <small>${myMoves.length}</small></h2><table class="tbl"><tbody>${myMoves.map(m => `<tr><td>${m.type === "in" ? "Ingreso" : "Retiro"}${m.note ? ` · ${esc(m.note)}` : ""}<br><small class="note">${fmtDate(m.date, { hour: "2-digit", minute: "2-digit" })}</small></td><td class="r"><b style="color:${m.type === "in" ? "var(--ok)" : "var(--bad)"}">${m.type === "in" ? "+" : "−"}${money(Number(m.amount) || 0)}</b></td></tr>`).join("")}</tbody></table></section>` : ""}
+        ${myMoves.length ? `<section class="glass panel"><h2>Ingresos y retiros del turno <small>${myMoves.length}</small></h2><table class="tbl"><tbody>${myMoves.map(m => `<tr><td>${m.type === "in" ? "Ingreso" : "Retiro"}${m.note ? ` · ${esc(m.note)}` : ""}<br><small class="note">${fmtDate(m.date, { hour: "2-digit", minute: "2-digit" })}${m.userId && AU() ? ` · ${esc(AU().nameOf(m.userId))}` : ""}</small></td><td class="r"><b style="color:${m.type === "in" ? "var(--ok)" : "var(--bad)"}">${m.type === "in" ? "+" : "−"}${money(Number(m.amount) || 0)}</b></td></tr>`).join("")}</tbody></table></section>` : ""}
         ${hist}</div>`;
       el.querySelectorAll("[data-cash]").forEach(b => b.onclick = () => cashDialog(b.dataset.cash));
       $("#cClose").onclick = () => closeShiftDialog(r);
@@ -268,7 +271,7 @@
     };
   };
 
-  function cashDialog(kind) {
+  async function cashDialog(kind) {
     A.openDialog(`<form class="dlg" id="fCash" novalidate><h2 id="dlgTitle">${kind === "in" ? "Ingreso de efectivo" : "Retiro de efectivo"}</h2>
       <div class="field"><label for="ca">Valor</label><input class="input num" id="ca" inputmode="numeric" autofocus></div>
       <div class="field"><label for="cn">Motivo</label><input class="input" id="cn" maxlength="80" placeholder="${kind === "in" ? "Ej.: más sencillo para el cambio" : "Ej.: pago a proveedor"}"></div>
@@ -278,7 +281,16 @@
       const save = async () => {
         const v = n0(d.querySelector("#ca").value);
         if (!(v > 0)) { const x = d.querySelector("#cErr"); x.hidden = false; x.textContent = "Escribe un valor mayor que cero."; return; }
-        await CVDB.put("cashMoves", { id: CVDB.uid(), shiftId: S.shift.id, date: Date.now(), type: kind, amount: v, note: d.querySelector("#cn").value.trim() });
+        const note = d.querySelector("#cn").value.trim();
+        let auth = { ok: true, by: null };
+        if (kind === "out" && AU() && AU().needsOwner("cash_out")) {
+          A.closeDialog();
+          auth = await A.authorize("cash_out", v, `Retirar ${money(v)} de la caja${note ? ` (${note})` : ""}`);
+          if (!auth.ok) return;
+        }
+        const mv = { id: CVDB.uid(), shiftId: S.shift.id, date: Date.now(), type: kind, amount: v, note, userId: A.who(), authorizedBy: auth.by || null };
+        await CVDB.put("cashMoves", mv);
+        if (kind === "out") log("cash_out", money(v), mv.note, auth.by);
         A.closeDialog(); A.route(); toast(`${kind === "in" ? "Ingreso" : "Retiro"} de ${money(v)} registrado.`);
       };
     });
@@ -288,24 +300,27 @@
     if (!v || v.status === "void") return;
     if (v.busy) return;
     if (!(await confirmDialog(`Anular ${v.number}`, `Se anula la venta de <b>${money(v.total)}</b> y los productos vuelven al inventario. No se puede deshacer.`, "Anular venta", true))) return;
+    const auth = await A.authorize("void_sale", null, `Anular la venta ${v.number} (${money(v.total)})`);
+    if (!auth.ok) return;
     v.busy = true;
     const fresh = await CVDB.get("sales", v.id);
     if (!fresh || fresh.status === "void") { toast(`${v.number} ya estaba anulada.`); A.route(); return; }
-    const now = Date.now(), ops = [{ store: "sales", put: Object.assign({}, fresh, { status: "void", voidedAt: now }) }];
+    const now = Date.now(), ops = [{ store: "sales", put: Object.assign({}, fresh, { status: "void", voidedAt: now, voidedBy: A.who(), voidAuthorizedBy: auth.by || null }) }];
     for (const it of v.items) {
       const p = await CVDB.get("products", it.productId); if (!p || p.trackStock === false) continue;
       const up = Object.assign({}, p, { stock: CV.round(p.stock + it.qty, 3) });
       ops.push({ store: "products", put: up }, { store: "stockMoves", put: { id: CVDB.uid(), date: now, productId: p.id, type: "void", qty: it.qty, ref: v.number, before: p.stock, after: up.stock } });
     }
-    await CVDB.batch(ops); await reloadProducts(); A.route(); toast(`${v.number} anulada.`);
+    await CVDB.batch(ops); log("void_sale", v.number, money(v.total), auth.by); await reloadProducts(); A.route(); toast(`${v.number} anulada.`);
   }
 
   function closeShiftDialog(r) {
+    const blind = isCashier();
     A.openDialog(`<form class="dlg" id="fClose" novalidate><h2 id="dlgTitle">Cerrar caja</h2>
-      <div class="due"><span>Efectivo esperado</span><strong class="num">${money(r.expectedCash)}</strong></div>
-      <p class="note">Base ${money(S.shift.openingCash)} + ventas en efectivo ${money(r.byMethod.cash || 0)} + ingresos ${money(r.cashIn)} − retiros ${money(r.cashOut)}.</p>
+      ${blind ? `<p class="note">Cuenta todo el efectivo que hay en la caja, incluida la base, y escribe el total. La app te dice al final si cuadra.</p>` : `<div class="due"><span>Efectivo esperado</span><strong class="num">${money(r.expectedCash)}</strong></div>
+      <p class="note">Base ${money(S.shift.openingCash)} + ventas en efectivo ${money(r.byMethod.cash || 0)} + ingresos ${money(r.cashIn)} − retiros ${money(r.cashOut)}.</p>`}
       <div class="field"><label for="cc">Efectivo contado en caja</label><input class="input num" id="cc" inputmode="numeric" autofocus></div>
-      <div class="change" id="cd" aria-live="polite"><span>Diferencia</span><strong class="num">—</strong></div>
+      <div class="change" id="cd" aria-live="polite" ${blind ? "hidden" : ""}><span>Diferencia</span><strong class="num">—</strong></div>
       <div class="acts"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="ccOk" disabled>Cerrar caja</button></div></form>`, d => {
       const inp = d.querySelector("#cc");
       inp.oninput = () => {
@@ -318,10 +333,20 @@
       const close = async () => {
         if (inp.value.trim() === "") return;
         if (n0(inp.value) < 0) { d.querySelector("#cd").innerHTML = "<span>El efectivo contado no puede ser negativo.</span><strong></strong>"; return; }
+        const counted = n0(inp.value);
         const cur = await CVDB.get("shifts", S.shift.id);
         if (!cur || cur.closedAt) { toast("Esta caja ya se cerró en otra pestaña."); await A.loadAll(); A.closeDialog(); A.route(); return; }
-        const s = Object.assign({}, S.shift, { closedAt: Date.now(), countedCash: n0(inp.value) });
-        await CVDB.put("shifts", s); S.shift = null; A.closeDialog(); A.route();
+        // Se recalcula con datos frescos: otra pestaña pudo vender o mover efectivo mientras se contaba.
+        const fresh = CV.shiftSummary(cur, await CVDB.all("sales"), await CVDB.all("cashMoves")), diff = counted - fresh.expectedCash;
+        let auth = { ok: true, by: null };
+        if (diff !== 0 && AU() && AU().needsOwner("close_diff")) {
+          A.closeDialog();
+          // Al cajero no se le dice cuánto falta o sobra antes de autorizar: así no puede ajustar el conteo.
+          auth = await A.authorize("close_diff", Math.abs(diff), blind ? "Cerrar la caja con un conteo que no cuadra" : `Cerrar la caja con ${diff < 0 ? "un faltante" : "un sobrante"} de ${money(Math.abs(diff))}`);
+          if (!auth.ok) { if (blind) toast("La caja sigue abierta. Vuelve a contar o llama al dueño."); return; }
+        }
+        const s = Object.assign({}, cur, { closedAt: Date.now(), countedCash: counted, closedBy: A.who(), closeAuthorizedBy: auth.by || null });
+        await CVDB.put("shifts", s); log("close_shift", null, diff ? `diferencia ${money(diff)}` : "cuadró", auth.by); S.shift = null; A.closeDialog(); A.route();
         const sales = await CVDB.all("sales"), cm = await CVDB.all("cashMoves"), sum = CV.shiftSummary(s, sales, cm);
         A.openDialog(`<div class="dlg"><h2 id="dlgTitle">Caja cerrada</h2><div class="change ${sum.difference === 0 ? "good" : "bad"}"><span>${sum.difference === 0 ? "Cuadró exacto" : sum.difference < 0 ? "Faltó" : "Sobró"}</span><strong class="num">${money(Math.abs(sum.difference))}</strong></div>
           <p class="note">Ventas del turno: ${money(sum.sales)} en ${plural(sum.count, "venta", "ventas")}.</p><div class="acts"><button type="button" class="btn" id="zP">Imprimir cierre</button><button type="button" class="btn primary" data-close>Listo</button></div></div>`, dd => { dd.querySelector("#zP").onclick = () => printZ(s, sum); });
@@ -399,6 +424,10 @@
   V.ajustes = el => {
     const s = S.settings, b = s.business;
     el.innerHTML = `<div class="page" style="max-width:900px">
+      <section class="glass panel"><h2>Apariencia <small>Solo en este equipo</small></h2>
+        <fieldset style="border:0;padding:0;margin:0"><legend class="vh">Tema de la app</legend><div class="themes">${Object.entries(A.THEMES).map(([k, t]) => `<label><span class="mini ${k}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>${esc(t.name)}<small>${esc(t.note)}</small></span><input type="radio" name="theme" value="${k}" ${A.getTheme() === k ? "checked" : ""}></label>`).join("")}</div></fieldset>
+      </section>
+      <section class="glass panel" id="usersPanel" aria-labelledby="uTitle"></section>
       <form class="glass panel" id="fBiz" novalidate><h2>Tu negocio <small>Aparece en el recibo</small></h2><div class="form">
         <div class="field full"><label for="bN">Nombre</label><input class="input" id="bN" value="${esc(b.name)}" maxlength="60"></div>
         <div class="field"><label for="bNit">NIT o documento</label><input class="input" id="bNit" value="${esc(b.nit)}" maxlength="30"></div>
@@ -433,6 +462,9 @@
     $("#mList").oninput = e => { const k = e.target.dataset.mk; if (k) methods[k] = e.target.value; };
     $("#mList").onclick = e => { const b = e.target.closest("[data-mdel]"); if (b && Object.keys(methods).length > 1) { delete methods[b.dataset.mdel]; drawM(); } };
     $("#mAdd").onclick = () => { const v = $("#mNew").value.trim(); if (!v) return; methods["m_" + CVDB.uid()] = v; $("#mNew").value = ""; drawM(); };
+    el.querySelectorAll('input[name="theme"]').forEach(i => i.addEventListener("change", () => i.checked && A.setTheme(i.value, true)));
+    AU() && AU().renderPanel($("#usersPanel"));
+    if (!AU()) $("#usersPanel").remove();
     $("#fBiz").onsubmit = async e => {
       e.preventDefault();
       Object.assign(S.settings.business, { name: $("#bN").value.trim() || "Mi tienda", nit: $("#bNit").value.trim(), phone: $("#bTel").value.trim(), address: $("#bAd").value.trim(), footer: $("#bFt").value.trim() });
@@ -459,9 +491,10 @@
         if (!json || json.app !== "caja-viva" || !json.data) throw new Error("El archivo no es un respaldo de Caja Viva.");
         CVDB.validate(json);   // revisa todo el archivo antes de preguntar y de tocar los datos
         if (!(await confirmDialog("Restaurar respaldo", `Se reemplazarán <b>todos</b> los datos actuales por los del archivo ${esc(f.name)}.`, "Restaurar", true))) return;
+        if (AU() && !(await AU().confirmOwner("Restaurar un respaldo"))) return;
         // Por si acaso, primero se descarga una copia de los datos actuales.
         download(`caja-viva-antes-de-restaurar-${stamp()}.json`, JSON.stringify(await CVDB.exportAll()), "application/json");
-        await CVDB.importAll(json); S.cart = []; await A.loadAll(); A.route(); toast("Respaldo restaurado. Guardamos una copia de lo anterior.");
+        await CVDB.importAll(json); S.cart = []; await A.loadAll(); AU() && await AU().reload(true); A.route(); toast("Respaldo restaurado. Guardamos una copia de lo anterior.");
       } catch (err) { toast(/respaldo|Caja Viva/.test(err.message) ? err.message : "No se pudo leer el archivo. Elige un respaldo .json de Caja Viva."); }
       e.target.value = "";
     };
@@ -483,8 +516,9 @@
         d.querySelector("#wTxt").oninput = e => { d.querySelector("#wOk").disabled = e.target.value.trim().toUpperCase() !== "BORRAR"; };
         d.querySelector("#fWipe").onsubmit = async e => {
           e.preventDefault(); if (d.querySelector("#wOk").disabled) return;
+          if (AU() && !(await AU().confirmOwner("Borrar todos los datos"))) return;
           await CVDB.wipe(); await CVDB.setMeta("initialized", true); await CVDB.setMeta("settings", CV_DEFAULTS);
-          S.cart = []; A.persistCart(); await A.loadAll(); A.closeDialog(); location.hash = "#vender"; A.route(); toast("Datos borrados. Empiezas de cero.");
+          S.cart = []; A.persistCart(); await A.loadAll(); AU() && await AU().reload(true); A.closeDialog(); location.hash = "#vender"; A.route(); toast("Datos borrados. Empiezas de cero.");
         };
       });
     };
@@ -492,6 +526,11 @@
 
   /* =================== MÁS (celular) =================== */
   V.mas = el => {
+    if (isCashier()) {
+      el.innerHTML = `<div class="page"><section class="glass panel"><h2>Más opciones</h2><p class="note" style="margin-bottom:14px">Productos, inventario, reportes y ajustes los maneja el dueño.</p><button class="btn" type="button" id="mLock">Bloquear la caja</button></section></div>`;
+      $("#mLock").onclick = () => AU().lock();
+      return;
+    }
     el.innerHTML = `<div class="page"><div class="more">
       <a class="glass" href="#reportes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>Reportes</a>
       <a class="glass" href="#ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes y respaldo</a>
