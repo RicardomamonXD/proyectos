@@ -66,6 +66,7 @@ Caja Viva POS/
 ├── tests/
 │   ├── logic.test.js        19 pruebas de cálculo (node --test tests/logic.test.js)
 │   └── e2e.py               19 pruebas de uso real en navegador (python3 tests/e2e.py)
+├── diseno-login/            DISEÑO del login con PIN (maqueta y base de datos); aún no está en la app
 ├── .agent/                  notas de trabajo del proyecto (brief, plan, decisiones)
 └── README.md
 ```
