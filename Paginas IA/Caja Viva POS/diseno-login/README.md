@@ -1,8 +1,10 @@
-# Login · diseño (no implementado)
+# Login · diseño
+
+> **Construido el 18-dic-2026.** Este diseño ya está en la app (`js/auth.js`, `js/auth-core.js`). Cambios frente al diseño: la contraseña usa 310.000 vueltas y el PIN 100.000, para que entrar no tarde en celulares sencillos. Las tablas de la nube (`esquema-nube.sql`) siguen siendo solo diseño.
 
 El dueño entra con **contraseña** y los cajeros con **PIN** de 4 números.
 
-Esta carpeta guarda **solo el diseño** del login de Caja Viva para aprobarlo. Nada de esto está conectado a la app: ni `index.html` ni `js/` cargan estos archivos. Cuando se apruebe, se construye y esta carpeta se puede borrar o mover a la documentación.
+Esta carpeta guarda el diseño aprobado del login (maqueta, base de datos y fase en la nube). La app no carga estos archivos.
 
 **Decisiones aprobadas por Ricardo (18-dic-2026):**
 - Funciona local ahora y queda preparado para la nube después.
@@ -77,7 +79,7 @@ La base está en `base-de-datos/`:
 
 ### Cómo se guardan la contraseña y el PIN
 
-- Ninguna clave se guarda tal cual. Se guarda el resultado de PBKDF2-SHA256 con una sal aleatoria por persona: 600.000 vueltas para la contraseña y 210.000 para el PIN. El navegador lo hace con `crypto.subtle`, sin librerías.
+- Ninguna clave se guarda tal cual. Se guarda el resultado de PBKDF2-SHA256 con una sal aleatoria por persona: 310.000 vueltas para la contraseña y 100.000 para el PIN. El navegador lo hace con `crypto.subtle`, sin librerías.
 - La sesión vive solo en memoria y se borra al cerrar la pestaña.
 
 ## Límites que hay que decir claro

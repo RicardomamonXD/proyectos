@@ -22,6 +22,10 @@
     mixed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>'
   };
   const methodIcon = k => ICON[k] || ICON.other;
+  /* Acceso (js/auth.js). Sin usuarios activados, todo funciona como antes. */
+  const AUTH = () => window.CVAuth || null;
+  const who = () => (AUTH() ? AUTH().userId() : null);
+  const authorize = (action, info, label) => AUTH() ? AUTH().authorize(action, info, label) : Promise.resolve({ ok: true, by: null });
 
   /* ---------- utilidades de interfaz ---------- */
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 3200); }
@@ -121,6 +125,10 @@
   function route() {
     let v = location.hash.slice(1) || "vender";
     if (!TITLES[v]) v = "vender";
+    if (AUTH() && !AUTH().canView(v)) {
+      if (!AUTH().isLocked()) toast(`${TITLES[v]} solo lo ve el dueño.`);
+      v = "vender"; history.replaceState(null, "", "#vender");
+    }
     S.view = v;
     closeDialog();
     $$("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -139,7 +147,7 @@
   let syncPending = false;
   async function syncFromOtherTab() {
     if (dlg.open || S.saving) { syncPending = true; return; }
-    await loadAll(); cleanCart(); route();
+    await loadAll(); AUTH() && await AUTH().reload(); cleanCart(); route();
   }
   dlg.addEventListener("close", () => { if (syncPending) { syncPending = false; setTimeout(syncFromOtherTab, 0); } });
 
@@ -306,7 +314,13 @@
         const v = CV.parseMoney(d.querySelector("#dVal").value), pct = type() === "pct";
         if (pct && (v < 0 || v > 100)) { toast("El descuento debe estar entre 0 y 100 %."); return; }
         if (!pct && (v < 0 || v > t.gross)) { toast(`El descuento no puede pasar de ${money(t.gross)}.`); return; }
-        S.discount = { type: type(), value: CV.round(v, pct ? 2 : 0) }; persistCart(); closeDialog(); renderTicket();
+        const next = { type: type(), value: CV.round(v, pct ? 2 : 0) };
+        const share = pct ? next.value : next.value / (t.gross || 1) * 100;
+        closeDialog();
+        authorize("discount", share, `Dar un descuento de ${pct ? String(next.value).replace(".", ",") + " %" : money(next.value)}`).then(a => {
+          if (!a.ok) return;
+          S.discount = Object.assign(next, a.by ? { authorizedBy: a.by } : {}); persistCart(); renderTicket();
+        });
       });
     });
   }
@@ -377,7 +391,7 @@
         if (problems.length) { const p = fresh.products[problems[0].productId]; throw new Error(p ? `Solo quedan ${qtyFmt(p.stock, p)} de ${p.name}.` : "Un producto de la venta ya no existe."); }
         const num = CV.nextNumber(settings.lastNumber, settings.receiptPrefix);
         const sale = {
-          id: CVDB.uid(), number: num.label, n: num.n, date: now, shiftId: S.shift.id, status: "ok", items,
+          id: CVDB.uid(), number: num.label, n: num.n, date: now, shiftId: S.shift.id, status: "ok", items, userId: who(), discountAuthorizedBy: S.discount.authorizedBy || null,
           gross: t.gross, discountType: S.discount.type, discountValue: S.discount.value, discountPct: S.discount.type === "pct" ? S.discount.value : CV.round(t.discount / (t.gross || 1) * 100, 2),
           discount: t.discount, subtotal: t.subtotal, taxes: t.taxes, tax: t.tax, total: t.total,
           payments: pay.payments, received: pay.received, change: pay.change, pricesIncludeTax: settings.pricesIncludeTax
@@ -394,6 +408,7 @@
         return { ops, result: sale };
       });
       clearTimeout(cartTimer);
+      if (sale.discountAuthorizedBy && AUTH()) AUTH().log("big_discount", sale.number, `${money(sale.discount)}`, sale.discountAuthorizedBy);
       S.cart = []; S.discount = { type: "pct", value: 0 }; S.lastSale = sale;
       await loadAll();
       if ($("#ticket")) { renderTicket(); renderGrid(); sheet(false); }
@@ -426,6 +441,7 @@
       ${incl && sale.tax ? `<div>Incluye IVA:</div>${Object.entries(sale.taxes || {}).map(([k, v]) => r(`&nbsp;&nbsp;${esc(k)} %`, money(v))).join("")}` : ""}<hr>
       ${sale.payments.map(p => r(esc(M[p.method] || p.method), money(p.amount))).join("")}
       ${sale.change > 0 || sale.payments.some(p => p.method === "cash") ? r("Recibido", money(sale.received)) + r("Cambio", money(sale.change)) : ""}<hr>
+      ${sale.userId && AUTH() ? `<div>Atendió: ${esc(AUTH().nameOf(sale.userId))}</div>` : ""}
       <div class="c">${esc(b.footer)}</div><div class="c" style="margin-top:6px">Comprobante de venta. No es factura electrónica.</div>`;
     try { window.print(); } catch (e) { toast("Este navegador no permite imprimir desde aquí."); }
   }
@@ -442,7 +458,7 @@
           const base = CV.parseMoney(d.querySelector("#base").value);
           if (base < 0) { const x = d.querySelector("#sErr"); x.hidden = false; x.textContent = "La base no puede ser negativa."; return; }
           const open = (await CVDB.all("shifts")).find(s => !s.closedAt);   // otra pestaña pudo abrirla
-          const shift = open || { id: CVDB.uid(), openedAt: Date.now(), openingCash: base };
+          const shift = open || { id: CVDB.uid(), openedAt: Date.now(), openingCash: base, openedBy: who() };
           if (!open) await CVDB.put("shifts", shift);
           S.shift = shift; closeDialog(); header();
           toast(open ? "La caja ya estaba abierta en otra pestaña." : `Caja abierta con ${money(shift.openingCash)}.`);
@@ -455,23 +471,25 @@
 
   /* ---------- atajos de teclado ---------- */
   document.addEventListener("keydown", e => {
-    if (dlg.open) return;
+    if (dlg.open || (AUTH() && AUTH().isLocked())) return;
     if (e.key === "F2") { e.preventDefault(); if (S.view !== "vender") location.hash = "#vender"; setTimeout(() => $("#q") && $("#q").focus(), 0); }
     if (e.key === "F9" && S.view === "vender") { e.preventDefault(); checkout(); }
   });
 
   /* ---------- inicio ---------- */
   (async function start() {
+    window.addEventListener("cv-db-blocked", () => toast("Cierra las otras pestañas de Caja Viva para terminar de actualizar."));
     const st = await CVDB.open();
     await firstRun();
     await loadAll();
     const saved = await CVDB.getMeta("cart", null);
     if (saved && Array.isArray(saved.items)) {
       S.cart = saved.items.filter(l => l && typeof l.productId === "string" && +l.qty > 0).map(l => ({ productId: l.productId, qty: +l.qty }));
-      if (saved.discount && ["pct", "amt"].includes(saved.discount.type)) S.discount = { type: saved.discount.type, value: Math.max(0, +saved.discount.value || 0) };
+      if (saved.discount && ["pct", "amt"].includes(saved.discount.type)) S.discount = Object.assign({ type: saved.discount.type, value: Math.max(0, +saved.discount.value || 0) }, typeof saved.discount.authorizedBy === "string" ? { authorizedBy: saved.discount.authorizedBy } : {});
       cleanCart(true);
     }
     CVDB.onChange(syncFromOtherTab);
+    if (AUTH()) await AUTH().init();
     tick(); setInterval(tick, 30000); setInterval(header, 60000);
     route();
     if (!st.persistent) toast("Este navegador no permite guardar datos: lo que hagas se perderá al cerrar.");
@@ -479,5 +497,5 @@
     else if (S.cart.length) toast("Recuperamos la venta que estabas haciendo.");
   })();
 
-  window.CVApp = { THEMES, getTheme, setTheme, S, VIEWS, money, esc, toast, openDialog, closeDialog, header, route, loadAll, saveSettings, busy, catOf, initials, byId, printReceipt, ICON, methodIcon, qtyFmt, cleanCart, persistCart };
+  window.CVApp = { who, authorize, dlg, $, $$, THEMES, getTheme, setTheme, S, VIEWS, money, esc, toast, openDialog, closeDialog, header, route, loadAll, saveSettings, busy, catOf, initials, byId, printReceipt, ICON, methodIcon, qtyFmt, cleanCart, persistCart };
 })();

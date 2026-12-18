@@ -1,7 +1,7 @@
 /* Caja Viva · almacenamiento local con IndexedDB (con respaldo en memoria si el navegador lo bloquea). */
 (function (root) {
   "use strict";
-  const NAME = "caja-viva", VERSION = 1;
+  const NAME = "caja-viva", VERSION = 2;   // 2: usuarios y registro de actividad
   const STORES = {
     products: { keyPath: "id" },
     categories: { keyPath: "id" },
@@ -9,7 +9,9 @@
     stockMoves: { keyPath: "id", indexes: [["date", "date"], ["productId", "productId"]] },
     cashMoves: { keyPath: "id", indexes: [["shiftId", "shiftId"]] },
     shifts: { keyPath: "id", indexes: [["openedAt", "openedAt"]] },
-    meta: { keyPath: "key" }
+    meta: { keyPath: "key" },
+    users: { keyPath: "id", indexes: [["role", "role"]] },
+    audit: { keyPath: "id", indexes: [["date", "date"], ["userId", "userId"]] }
   };
   let db = null, memory = null;
   const channel = "BroadcastChannel" in root ? new BroadcastChannel("caja-viva") : null;
@@ -31,9 +33,15 @@
           for (const [iname, key] of cfg.indexes || []) s.createIndex(iname, key);
         }
       };
-      r.onsuccess = () => { db = r.result; resolve({ persistent: true }); };
+      r.onsuccess = () => {
+        db = r.result;
+        // Si otra pestaña abre una versión más nueva, esta se cierra y recarga para no bloquearla.
+        db.onversionchange = () => { db.close(); root.location && root.location.reload(); };
+        resolve({ persistent: true });
+      };
       r.onerror = () => { memory = {}; resolve({ persistent: false }); };
-      r.onblocked = () => { memory = {}; resolve({ persistent: false }); };
+      // Una pestaña vieja sigue abierta: se espera (no se pasa a memoria) y se avisa.
+      r.onblocked = () => { try { root.dispatchEvent(new CustomEvent("cv-db-blocked")); } catch (e) {} };
     });
   }
 
@@ -119,7 +127,8 @@
     return out;
   }
   const NUM = { products: ["price", "cost", "stock", "minStock", "taxRate"], sales: ["n", "date", "gross", "discount", "discountPct", "subtotal", "tax", "total", "received", "change"],
-    stockMoves: ["date", "qty", "before", "after"], cashMoves: ["date", "amount"], shifts: ["openedAt", "closedAt", "openingCash", "countedCash"] };
+    stockMoves: ["date", "qty", "before", "after"], cashMoves: ["date", "amount"], shifts: ["openedAt", "closedAt", "openingCash", "countedCash"],
+    users: ["failedAttempts", "lockedUntil", "lockLevel", "lastLoginAt", "createdAt", "updatedAt"], audit: ["date"] };
   /* Revisa un respaldo antes de tocar nada. Devuelve los datos limpios o lanza un Error claro. */
   function validate(json) {
     if (!json || json.app !== "caja-viva" || !json.data || typeof json.data !== "object") throw new Error("El archivo no es un respaldo de Caja Viva.");
@@ -131,6 +140,11 @@
         if (!v || typeof v !== "object" || v[cfg.keyPath] == null || v[cfg.keyPath] === "") throw new Error(`El respaldo está dañado: falta el identificador en ${s} #${i + 1}.`);
         const c = clone(v);
         for (const f of NUM[s] || []) if (c[f] != null) { const n = Number(c[f]); if (!isFinite(n)) throw new Error(`El respaldo está dañado: ${f} no es un número en ${s} #${i + 1}.`); c[f] = n; }
+        if (s === "users") {
+          const sec = c.secret;
+          if (!["owner", "cashier"].includes(c.role) || !sec || !["password", "pin"].includes(sec.type) || typeof sec.salt !== "string" || typeof sec.hash !== "string" || !(Number(sec.iter) > 0)) throw new Error(`El respaldo está dañado: el usuario #${i + 1} no es válido.`);
+          c.name = String(c.name || "").slice(0, 40) || "Sin nombre"; c.secret = { type: sec.type, algo: "PBKDF2-SHA256", iter: Number(sec.iter), salt: sec.salt, hash: sec.hash, length: sec.length ? Number(sec.length) : undefined };
+        }
         if (s === "sales") { c.items = (c.items || []).map(it => Object.assign({}, it, { price: Number(it.price) || 0, qty: Number(it.qty) || 0, taxRate: Number(it.taxRate) || 0, cost: Number(it.cost) || 0 })); c.payments = (c.payments || []).map(p => ({ method: String(p.method), amount: Number(p.amount) || 0 })); }
         return c;
       });

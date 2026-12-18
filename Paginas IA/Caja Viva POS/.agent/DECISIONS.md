@@ -8,3 +8,4 @@
 - 17-dic: Puerta 3 presentada. Esperando aprobación para push de la rama caja-viva-app.
 - 18-dic: Temas Viva (por defecto), Oscuro y Claro: aprobado construir. Selector en Ajustes y botón en la barra; se guarda en el navegador.
 - 18-dic: Login: local ahora, nube después; roles dueño y cajeros; entrada con PIN. SOLO diseño (diseno-login/), no construir hasta aprobación.
+- 18-dic: Ricardo pidió construir el login ("Crea los logins y agrégalos; hay configuraciones que el cajero no puede tocar"). Construido: opcional, bloqueo 5 min por defecto, autorizaciones del diseño. Iteraciones PBKDF2: 310k contraseña / 100k PIN (rendimiento en celulares).
