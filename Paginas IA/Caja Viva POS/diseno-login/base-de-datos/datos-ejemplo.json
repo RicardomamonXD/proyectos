@@ -1,18 +1,11 @@
 {
-  "nota": "Datos de EJEMPLO para probar el diseño. Personas ficticias. PIN de prueba: Ana 482915, Luis 2580, Sofía 1397, código de recuperación K7QM-4XRT-9WCH-2PLB. Nunca usar en una tienda real.",
+  "nota": "Datos de EJEMPLO para probar el diseño. Personas ficticias. Claves de prueba: Ana (contraseña) tienda-de-la-esquina-2026, Luis (PIN) 2580, Sofía (PIN) 1397, código de recuperación K7QM-4XRT-9WCH-2PLB. Nunca usar en una tienda real.",
   "users": [
     {
       "id": "u_ana",
       "name": "Ana",
       "role": "owner",
       "color": "#ffc857",
-      "pin": {
-        "algo": "PBKDF2-SHA256",
-        "iter": 210000,
-        "salt": "7OMcB9n3GE5jZSMz79DlZg==",
-        "hash": "IkhbafUvLDA3bk7r2UUOdzxWuUqPkN2xDWFbv47nvAM=",
-        "length": 6
-      },
       "active": true,
       "failedAttempts": 0,
       "lockedUntil": 0,
@@ -20,20 +13,20 @@
       "lastLoginAt": 1797634800000,
       "createdAt": 1795046400000,
       "updatedAt": 1795046400000,
-      "deviceId": "dev_mostrador"
+      "deviceId": "dev_mostrador",
+      "secret": {
+        "type": "password",
+        "algo": "PBKDF2-SHA256",
+        "iter": 600000,
+        "salt": "A4ITYd7xMjUV7CvtGyF6ow==",
+        "hash": "44O8h6XOC9cQpnQdpLbJeOSwZFtgwy3yydRHtED5yEo="
+      }
     },
     {
       "id": "u_luis",
       "name": "Luis",
       "role": "cashier",
       "color": "#6cc8ff",
-      "pin": {
-        "algo": "PBKDF2-SHA256",
-        "iter": 210000,
-        "salt": "YL53FzsBFEOXnnzwN8r1Kg==",
-        "hash": "VjgXC2hlGVt7nPGhCALcpxnZnKnWGCwddRnc1QQXepg=",
-        "length": 4
-      },
       "active": true,
       "failedAttempts": 0,
       "lockedUntil": 0,
@@ -41,20 +34,21 @@
       "lastLoginAt": 1797631200000,
       "createdAt": 1795046400000,
       "updatedAt": 1795046400000,
-      "deviceId": "dev_mostrador"
+      "deviceId": "dev_mostrador",
+      "secret": {
+        "type": "pin",
+        "algo": "PBKDF2-SHA256",
+        "iter": 210000,
+        "salt": "tNuA+UolTEzdYGBZiYFRwA==",
+        "hash": "sVL6gdV2MigoZQoWvt/lYCyyfAgILZnq5BiX9pvoqGM=",
+        "length": 4
+      }
     },
     {
       "id": "u_sofia",
       "name": "Sofía",
       "role": "cashier",
       "color": "#c9a7ff",
-      "pin": {
-        "algo": "PBKDF2-SHA256",
-        "iter": 210000,
-        "salt": "5UU7rjh4SCqibpAgIh+CAw==",
-        "hash": "umfDG73WjxXrF1nXMAUYmHui92+KMi5MREipevkKh1A=",
-        "length": 4
-      },
       "active": true,
       "failedAttempts": 0,
       "lockedUntil": 0,
@@ -62,7 +56,15 @@
       "lastLoginAt": 1797627600000,
       "createdAt": 1795046400000,
       "updatedAt": 1795046400000,
-      "deviceId": "dev_mostrador"
+      "deviceId": "dev_mostrador",
+      "secret": {
+        "type": "pin",
+        "algo": "PBKDF2-SHA256",
+        "iter": 210000,
+        "salt": "mjxpgAxA6oJlh+2qUw3/QA==",
+        "hash": "JsyoySB7C/KZYXOL/UYJbljE+NJv4ZpniqT91aHib2c=",
+        "length": 4
+      }
     }
   ],
   "meta": {

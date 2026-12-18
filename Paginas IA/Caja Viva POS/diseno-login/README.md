@@ -1,26 +1,31 @@
-# Login con PIN · diseño (no implementado)
+# Login · diseño (no implementado)
+
+El dueño entra con **contraseña** y los cajeros con **PIN** de 4 números.
 
 Esta carpeta guarda **solo el diseño** del login de Caja Viva para aprobarlo. Nada de esto está conectado a la app: ni `index.html` ni `js/` cargan estos archivos. Cuando se apruebe, se construye y esta carpeta se puede borrar o mover a la documentación.
 
 **Decisiones aprobadas por Ricardo (18-dic-2026):**
 - Funciona local ahora y queda preparado para la nube después.
 - Hay dos roles: dueño y cajeros.
-- Cada persona entra eligiendo su nombre y escribiendo un PIN.
+- Cada persona entra eligiendo su nombre.
+- El dueño escribe una contraseña y los cajeros un PIN (cambio pedido el 18-dic-2026).
 
 ## Cómo funciona
 
 1. **El login es opcional.** Una tienda de una sola persona sigue abriendo la app como hoy. El dueño lo activa en Ajustes › Usuarios.
 2. **Activación, una sola vez, en 3 pasos:**
-   - Nombre y PIN del dueño, escrito dos veces.
+   - Nombre y contraseña del dueño: mínimo 8 caracteres, escrita dos veces. Se rechazan las claves muy comunes.
    - Código de recuperación de 16 caracteres, que se muestra una sola vez.
-   - Agregar cajeros. Este paso se puede saltar.
-3. **Entrada:** la pantalla «¿Quién vende?» muestra los usuarios. La persona toca su nombre y escribe su PIN, y la app entra sola al completar los números, sin botón de confirmar.
+   - Agregar cajeros con su PIN. Este paso se puede saltar.
+3. **Entrada:** la pantalla «¿Quién vende?» muestra los usuarios.
+   - El cajero toca su nombre y escribe su PIN en un teclado grande. La app entra sola al completar los números, sin botón de confirmar.
+   - El dueño toca su nombre, escribe su contraseña con el teclado normal y toca «Entrar» o pulsa Enter. Un ojo permite ver lo que escribe.
 4. **Bloqueo:** la app se bloquea con el candado de la barra, después de 5 minutos sin uso (se puede elegir 1, 5, 15 o 30), o al recargar o cerrar la pestaña. Si hay una venta a medias, no se pierde: queda guardada y la retoma quien entre.
-5. **Intentos fallidos:** después de 5 PIN incorrectos ese usuario espera 1 minuto. Cada nuevo bloqueo dura el doble, hasta 15 minutos. Los demás usuarios pueden entrar mientras tanto. La app avisa cuántos intentos quedan desde el tercer error.
-6. **Olvidé el PIN:**
+5. **Intentos fallidos:** después de 5 intentos incorrectos de PIN o de contraseña, ese usuario espera 1 minuto. Cada nuevo bloqueo dura el doble, hasta 15 minutos. Los demás usuarios pueden entrar mientras tanto. La app avisa cuántos intentos quedan desde el tercer error.
+6. **Olvidé mi clave:**
    - **Cajero:** el dueño le pone uno nuevo desde Usuarios.
-   - **Dueño:** usa el código de recuperación. Si también lo perdió, la única salida es restaurar un respaldo o borrar los datos. La app no tiene una puerta trasera.
-7. **Autorización del dueño:** algunas acciones del cajero piden el PIN del dueño en el mismo equipo, sin cerrar la sesión del cajero:
+   - **Dueño:** usa el código de recuperación para poner una contraseña nueva. Si también lo perdió, la única salida es restaurar un respaldo o borrar los datos. La app no tiene una puerta trasera.
+7. **Autorización del dueño:** algunas acciones del cajero piden la contraseña del dueño en el mismo equipo, sin cerrar la sesión del cajero:
    - anular una venta;
    - un descuento mayor al 10 %;
    - un retiro de efectivo;
@@ -35,7 +40,7 @@ Esta carpeta guarda **solo el diseño** del login de Caja Viva para aprobarlo. N
 |---|---|---|
 | Vender, cobrar, recibos | Sí | Sí |
 | Abrir caja e ingresos de efectivo | Sí | Sí |
-| Anular, retiros, descuentos grandes, cierre con diferencia | Sí | Con el PIN del dueño |
+| Anular, retiros, descuentos grandes, cierre con diferencia | Sí | Con la contraseña del dueño |
 | Productos, inventario, reportes | Sí | No aparecen en el menú |
 | Ajustes, usuarios, respaldo | Sí | No aparecen en el menú |
 | Tema (Viva, Oscuro, Claro) | Sí | Sí, en su equipo |
@@ -46,15 +51,17 @@ La maqueta está en `maqueta/index.html`; ábrela con doble clic. Para ver los o
 
 | | Pantalla |
 |---|---|
-| s1 | ¿Quién vende? |
-| s2 | PIN |
-| s3 | PIN incorrecto |
-| s4 | Bloqueo temporal |
-| s5 | Usuario conectado en la barra y botón Bloquear |
-| s6 | Autorización del dueño |
-| s7 | Ajustes › Usuarios |
-| s8 | Activación: código de recuperación |
-| d1 | Computador |
+| p01 | ¿Quién vende? |
+| p02 | Contraseña del dueño |
+| p03 | PIN del cajero |
+| p04 | PIN incorrecto |
+| p05 | Bloqueo temporal |
+| p06 | Usuario conectado en la barra y botón Bloquear |
+| p07 | Autorización del dueño con su contraseña |
+| p08 | Ajustes › Usuarios |
+| p09 | Activación: cuenta del dueño |
+| p10 | Activación: código de recuperación |
+| p11 | Computador |
 
 ## Base de datos
 
@@ -65,28 +72,29 @@ La base está en `base-de-datos/`:
   - Agrega la configuración `auth` en `meta`.
   - Agrega quién hizo cada cosa en ventas, turnos y movimientos.
   - Incluye la migración y la tabla de permisos.
-- **`datos-ejemplo.json`:** 3 personas ficticias con su PIN ya protegido, como quedaría en la base. Los PIN de prueba están anotados en el archivo.
+- **`datos-ejemplo.json`:** 3 personas ficticias con su clave ya protegida, como quedaría en la base. Las claves de prueba están anotadas en el archivo.
 - **`esquema-nube.sql`:** la fase futura en PostgreSQL. Agrega organización, sedes, la cuenta web del dueño, los equipos vinculados, los usuarios y el registro de actividad. Usa los mismos `id` que la base local, para que un equipo pueda subir sus datos sin convertirlos.
 
-### Cómo se guarda el PIN
+### Cómo se guardan la contraseña y el PIN
 
-- El PIN nunca se guarda tal cual. Se guarda el resultado de PBKDF2-SHA256 con 210.000 vueltas, con una sal aleatoria por persona. El navegador lo hace con `crypto.subtle`, sin librerías.
+- Ninguna clave se guarda tal cual. Se guarda el resultado de PBKDF2-SHA256 con una sal aleatoria por persona: 600.000 vueltas para la contraseña y 210.000 para el PIN. El navegador lo hace con `crypto.subtle`, sin librerías.
 - La sesión vive solo en memoria y se borra al cerrar la pestaña.
 
 ## Límites que hay que decir claro
 
 - **Es una protección de mostrador, no una caja fuerte.**
-  - Un PIN de 4 números evita que un cajero entre como dueño o que alguien use la caja sin permiso.
+  - La contraseña del dueño es mucho más difícil de adivinar que un PIN, así que un cajero no puede entrar como dueño probando números.
+  - El PIN de 4 números del cajero evita que alguien use la caja sin permiso, pero es fácil de adivinar.
   - Pero quien tenga el equipo y sepa usar las herramientas del navegador podría leer o borrar los datos: la base local no está cifrada.
-  - Por eso el diseño recomienda un PIN de 6 números para el dueño y respaldos frecuentes.
+  - Por eso la contraseña del dueño importa y los respaldos frecuentes también.
 - **Los usuarios de un equipo no pasan a otro.** Eso llega con la fase en la nube, que necesita hosting y conexión y tiene costo mensual.
 - Desactivar a un cajero no borra sus ventas: siguen firmadas con su nombre.
 
 ## Para construirlo (cuando se apruebe)
 
 1. Migración de IndexedDB 1 → 2 y funciones de usuarios en `js/db.js`.
-2. PIN con `crypto.subtle`, con pruebas.
-3. Pantallas de bloqueo, PIN y activación.
+2. Contraseña y PIN con `crypto.subtle`, con pruebas.
+3. Pantallas de bloqueo, PIN, contraseña y activación.
 4. Permisos por rol y autorización del dueño.
 5. Firma de quién hizo cada cosa en ventas, turnos y movimientos, y el registro de actividad.
 6. Ajustes › Usuarios.

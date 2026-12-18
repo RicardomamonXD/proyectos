@@ -1,7 +1,8 @@
 -- Caja Viva · DISEÑO para la fase en la nube (PostgreSQL). No está en uso.
 -- Los ids son los mismos uid de la base local, así los datos de un equipo suben sin cambiar.
--- En la nube el PIN no basta: el dueño entra con correo y contraseña, y cada equipo
--- queda vinculado a la tienda. Los cajeros siguen usando PIN en un equipo vinculado.
+-- El dueño ya usa contraseña en la versión local; en la nube la misma persona entra con
+-- correo y contraseña, y cada equipo queda vinculado a la tienda. Los cajeros siguen
+-- usando PIN, pero solo en un equipo vinculado.
 
 create table organizations (            -- el negocio (dueño de la cuenta)
   id            text primary key,
@@ -42,7 +43,8 @@ create table users (                    -- personas que venden (mismo diseño qu
   name          text not null,
   role          text not null check (role in ('owner','cashier')),
   color         text,
-  pin_hash      text not null,          -- Argon2id del PIN; el equipo lo descarga cifrado
+  secret_type   text not null check (secret_type in ('password','pin')),
+  secret_hash   text not null,          -- Argon2id; el dueño usa password, los cajeros pin
   active        boolean not null default true,
   updated_at    timestamptz not null default now(),
   unique (org_id, name)

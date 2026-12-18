@@ -12,15 +12,8 @@
       "campos": {
         "id": "texto, uid único (el mismo id servirá en la nube)",
         "name": "texto, 1-40 caracteres, único entre usuarios activos",
-        "role": "'owner' (dueño) | 'cashier' (cajero)",
+        "role": "'owner' (dueño, entra con contraseña) | 'cashier' (cajero, entra con PIN)",
         "color": "texto, color del avatar (paleta de categorías)",
-        "pin": {
-          "algo": "'PBKDF2-SHA256'",
-          "iter": "número, 210000",
-          "salt": "base64, 16 bytes aleatorios por usuario",
-          "hash": "base64, 32 bytes",
-          "length": "4 para cajeros, 6 recomendado para el dueño"
-        },
         "active": "booleano; desactivar en vez de borrar para conservar la firma de sus ventas",
         "failedAttempts": "número, se reinicia al entrar bien",
         "lockedUntil": "número (ms) o 0",
@@ -28,7 +21,16 @@
         "lastLoginAt": "número (ms) o null",
         "createdAt": "número (ms)",
         "updatedAt": "número (ms), para sincronizar con la nube",
-        "deviceId": "texto, equipo donde se creó"
+        "deviceId": "texto, equipo donde se creó",
+        "secret": {
+          "type": "'password' para el dueño | 'pin' para cajeros",
+          "algo": "'PBKDF2-SHA256'",
+          "iter": "número, 210000 (PIN) y 600000 (contraseña)",
+          "salt": "base64, 16 bytes aleatorios por usuario",
+          "hash": "base64, 32 bytes",
+          "length": "solo PIN: 4 números"
+        },
+        "passwordRules": "dueño: mínimo 8 caracteres, máximo 128, se rechazan las 1.000 claves más comunes, el nombre de la tienda y el del usuario"
       }
     },
     "audit": {
@@ -43,7 +45,7 @@
         "date": "número (ms)",
         "userId": "quien estaba conectado",
         "authorizedBy": "id del dueño si autorizó con su PIN, o null",
-        "action": "'login' | 'login_fail' | 'lock' | 'logout' | 'void_sale' | 'big_discount' | 'cash_out' | 'close_shift' | 'user_created' | 'user_disabled' | 'pin_changed' | 'settings_changed' | 'recovery_used'",
+        "action": "'login' | 'login_fail' | 'lock' | 'logout' | 'void_sale' | 'big_discount' | 'cash_out' | 'close_shift' | 'user_created' | 'user_disabled' | 'pin_changed' | 'password_changed' | 'settings_changed' | 'recovery_used'",
         "ref": "número de recibo, id de turno o de usuario",
         "detail": "texto corto, sin PIN ni datos sensibles"
       }
@@ -105,12 +107,6 @@
         "imprimir recibos",
         "cambiar tema"
       ],
-      "conPINdelDueño": [
-        "anular venta",
-        "descuento mayor al límite",
-        "retiro de efectivo",
-        "cerrar caja con diferencia"
-      ],
       "noVisible": [
         "Productos (editar)",
         "Inventario (ajustes y entradas)",
@@ -118,6 +114,12 @@
         "Ajustes",
         "Respaldo y restauración",
         "Usuarios"
+      ],
+      "conContraseñaDelDueño": [
+        "anular venta",
+        "descuento mayor al límite",
+        "retiro de efectivo",
+        "cerrar caja con diferencia"
       ]
     }
   }
